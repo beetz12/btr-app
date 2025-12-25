@@ -8,6 +8,44 @@ allowed-tools: Read, Write, Bash
 
 Capture and store valuable context for future retrieval.
 
+## PROACTIVE BEHAVIOR (CRITICAL)
+
+**DO NOT wait for the user to say "save this"** - you should proactively suggest saving valuable context.
+
+### Trigger Conditions
+
+After ANY of these events, ASK the user if they want to save the context:
+
+1. **User confirms code works** - "That works!", "Perfect!", "It's working now"
+2. **Bug was fixed** - Successfully resolved an issue after debugging
+3. **Architecture decision made** - Discussed and decided on a design approach
+4. **New pattern established** - Created a reusable pattern, utility, or component
+5. **Complex problem solved** - Figured out a non-obvious solution
+6. **Configuration established** - Set up tooling, environment, or integration
+
+### Example Flow
+
+```
+User: "That fixed the authentication issue, thanks!"
+
+Claude: "Great! The JWT refresh token rotation pattern we implemented
+could be valuable for future auth work. Should I save this to Byterover?
+
+I'd capture:
+- Domain: auth
+- Topic: jwt-refresh-rotation
+- Key details: The rotation logic, error handling, and token invalidation
+
+Would you like me to save this?"
+```
+
+### Proactive Check-In
+
+Every 10-15 messages during active development, consider:
+- Have we established patterns worth preserving?
+- Did we make decisions that should be documented?
+- Is there context that would help future sessions?
+
 ## Quick Start
 
 ```bash

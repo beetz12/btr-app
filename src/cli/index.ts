@@ -14,6 +14,8 @@ import { createGetCommand } from './get.js';
 import { createDeleteCommand } from './delete.js';
 import { createStatsCommand } from './stats.js';
 import { createServeCommand } from './serve.js';
+import { createSetupCommand } from './setup.js';
+import { createAgentCommand } from './agent.js';
 
 // Package version - updated manually or via build process
 const VERSION = '1.0.0';
@@ -58,6 +60,8 @@ ${chalk.bold('Learn More:')}
   program.addCommand(createDeleteCommand());
   program.addCommand(createStatsCommand());
   program.addCommand(createServeCommand());
+  program.addCommand(createSetupCommand());
+  program.addCommand(createAgentCommand());
 
   return program;
 }

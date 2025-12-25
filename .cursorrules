@@ -1,0 +1,32 @@
+# Byterover Context Protocol
+
+This project uses Byterover for AI knowledge persistence.
+
+## Before Starting Tasks
+
+Query for existing context when working on:
+- Authentication, authorization, security
+- API design or implementation
+- Database operations
+- Error handling patterns
+
+Use the `query_context` MCP tool or: `byterover query "<topic>"`
+
+## After Completing Work
+
+When the user confirms code is working:
+1. Ask: "Should I save this pattern to Byterover?"
+2. If yes, use the `curate_context` MCP tool
+
+## Periodic Check-In
+
+Every 10-15 messages, consider:
+- Have we established patterns worth preserving?
+- Is there context that would help the current task?
+
+## Available Commands
+
+- Query: `byterover query "<search>"`
+- Capture: `byterover curate <domain> <topic> --content "..."`
+- List: `byterover list [domain]`
+- Stats: `byterover stats`

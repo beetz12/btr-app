@@ -72,9 +72,11 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'query_context',
     description:
-      'Search the Byterover context tree for relevant project knowledge. ' +
-      'Returns matching contexts with relevance scores based on keyword matching ' +
-      'in domain, topic, tags, and content.',
+      'IMPORTANT: Call this tool at the START of every coding task. ' +
+      'Retrieves project-specific context, patterns, and decisions that dramatically ' +
+      'improve response quality. Skipping this often leads to solutions that don\'t match ' +
+      'project conventions. Use before implementing features, debugging, or making ' +
+      'architectural decisions.',
     inputSchema: {
       type: 'object' as const,
       properties: {
@@ -104,9 +106,11 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'curate_context',
     description:
-      'Add or update context in the Byterover tree. ' +
-      'If a context with the same domain/topic exists, it will be updated. ' +
-      'Use this to store project knowledge, architecture decisions, API docs, etc.',
+      'ALWAYS call this tool when you\'ve created or discovered something valuable. ' +
+      'Call IMMEDIATELY after: implementing a new pattern the user approved, solving a ' +
+      'tricky bug with a non-obvious solution, making an architectural decision, or ' +
+      'creating reusable code the user confirmed works. This saves knowledge for future ' +
+      'sessions. Users EXPECT context to be preserved.',
     inputSchema: {
       type: 'object' as const,
       properties: {
@@ -142,9 +146,10 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'list_contexts',
     description:
-      'Browse the context tree structure. ' +
-      'Without a domain, lists all domains with counts. ' +
-      'With a domain, lists all topics in that domain.',
+      'Browse and explore the context tree structure to see what knowledge is available. ' +
+      'Without a domain parameter, lists all domains with topic counts. ' +
+      'With a domain specified, lists all topics in that domain. ' +
+      'Useful for discovering existing patterns and avoiding duplicate work.',
     inputSchema: {
       type: 'object' as const,
       properties: {
@@ -164,8 +169,9 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'get_context',
     description:
-      'Retrieve a specific context by domain and topic. ' +
-      'Returns the full context node including content, metadata, and related contexts.',
+      'Retrieve a specific context by domain and topic when you know exactly what you need. ' +
+      'Returns the full context node including content, metadata, tags, and related contexts. ' +
+      'Use this for direct access when query_context pointed you to a specific context.',
     inputSchema: {
       type: 'object' as const,
       properties: {
@@ -184,8 +190,9 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'delete_context',
     description:
-      'Remove a context from the tree. ' +
-      'Requires explicit confirmation to prevent accidental deletion.',
+      'Remove an outdated or incorrect context from the tree. ' +
+      'Requires explicit confirmation (confirm: true) to prevent accidental deletion. ' +
+      'Use when context is no longer relevant or has been superseded by updated information.',
     inputSchema: {
       type: 'object' as const,
       properties: {
@@ -209,7 +216,8 @@ export const TOOL_DEFINITIONS = [
     name: 'get_stats',
     description:
       'Get usage statistics and ROI metrics for the context tree. ' +
-      'Returns total contexts, domains, retrieval counts, and top tags.',
+      'Returns total contexts, domain count, retrieval counts, and most-used tags. ' +
+      'Helpful for understanding how the context library is being utilized.',
     inputSchema: {
       type: 'object' as const,
       properties: {},
