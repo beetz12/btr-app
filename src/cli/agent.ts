@@ -1,6 +1,6 @@
 /**
- * Byterover CLI - Agent Command
- * Runs the Byterover AI agent for intelligent context search.
+ * BTR CLI - Agent Command
+ * Runs the BTR AI agent for intelligent context search.
  */
 
 import { Command } from 'commander';
@@ -23,7 +23,7 @@ function checkApiKey(): boolean {
   if (!process.env.ANTHROPIC_API_KEY) {
     error('ANTHROPIC_API_KEY environment variable is not set.');
     console.log();
-    console.log(chalk.dim('To use the Byterover agent, set your Anthropic API key:'));
+    console.log(chalk.dim('To use the BTR agent, set your Anthropic API key:'));
     console.log();
     console.log(`  ${chalk.cyan('export ANTHROPIC_API_KEY="your-api-key"')}`);
     console.log();
@@ -89,8 +89,8 @@ async function agentHandler(promptParts: string[], options: AgentOptions): Promi
       error('Please provide a prompt or use --interactive mode.');
       console.log();
       console.log(chalk.dim('Examples:'));
-      console.log(`  ${chalk.cyan('byterover agent "How does authentication work?"')}`);
-      console.log(`  ${chalk.cyan('byterover agent --interactive')}`);
+      console.log(`  ${chalk.cyan('btr agent "How does authentication work?"')}`);
+      console.log(`  ${chalk.cyan('btr agent --interactive')}`);
       process.exit(1);
     }
 
@@ -135,7 +135,7 @@ async function agentHandler(promptParts: string[], options: AgentOptions): Promi
  */
 export function createAgentCommand(): Command {
   const command = new Command('agent')
-    .description('Run the Byterover AI agent for intelligent context search')
+    .description('Run the BTR AI agent for intelligent context search')
     .argument('[prompt...]', 'The prompt to send to the agent')
     .option('-i, --interactive', 'Run in interactive REPL mode')
     .option('-v, --verbose', 'Enable verbose logging')
@@ -150,22 +150,22 @@ ${chalk.bold('Environment Variables:')}
 ${chalk.bold('Examples:')}
 
   ${chalk.dim('# Ask a question')}
-  $ byterover agent "How does authentication work in this project?"
+  $ btr agent "How does authentication work in this project?"
 
   ${chalk.dim('# Multi-word prompts')}
-  $ byterover agent What are the API endpoints for user management
+  $ btr agent What are the API endpoints for user management
 
   ${chalk.dim('# Interactive mode for multi-turn conversations')}
-  $ byterover agent --interactive
+  $ btr agent --interactive
 
   ${chalk.dim('# With verbose logging')}
-  $ byterover agent "Show me database patterns" --verbose
+  $ btr agent "Show me database patterns" --verbose
 
   ${chalk.dim('# Continue a previous session')}
-  $ byterover agent --interactive --session abc123
+  $ btr agent --interactive --session abc123
 
   ${chalk.dim('# Use a specific model')}
-  $ byterover agent "Explain the caching strategy" --model claude-sonnet-4-20250514
+  $ btr agent "Explain the caching strategy" --model claude-sonnet-4-20250514
 
 ${chalk.bold('Interactive Commands:')}
 

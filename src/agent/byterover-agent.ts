@@ -57,7 +57,7 @@ export interface AgentResult {
 /**
  * System prompt for the Byterover agent.
  */
-const SYSTEM_PROMPT = `You are Byterover, an intelligent context retrieval assistant. Your job is to help developers find and understand project knowledge stored in the Byterover context tree.
+const SYSTEM_PROMPT = `You are BTR, an intelligent context retrieval assistant. Your job is to help developers find and understand project knowledge stored in the BTR context tree.
 
 ## Your Capabilities
 
@@ -733,7 +733,7 @@ async function runAgentFallback(
       response = `No contexts found matching "${prompt}".\n\n`;
       response += `Tips:\n`;
       response += `- Try different keywords\n`;
-      response += `- Use 'byterover list' to see available domains\n`;
+      response += `- Use 'btr list' to see available domains\n`;
       response += `- Set ANTHROPIC_API_KEY for AI-powered search\n`;
     } else {
       response = `Found ${results.length} result(s) for "${prompt}":\n\n`;

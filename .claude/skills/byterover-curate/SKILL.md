@@ -1,17 +1,17 @@
 ---
 name: byterover-curate
-description: Add or update context in the Byterover tree with AI-powered metadata extraction. Use when the user wants to "add to context tree", "store this in byterover", or needs to organize knowledge with intelligent tagging.
+description: Add or update context in the BTR tree with AI-powered metadata extraction. Use when the user wants to "add to context tree", "store this in byterover", or needs to organize knowledge with intelligent tagging.
 allowed-tools: Read, Write, Bash
 ---
 
-# Byterover Curate
+# BTR Curate
 
 Add or update context with intelligent metadata extraction.
 
 ## Quick Start
 
 ```bash
-byterover curate <domain> <topic> --content "<content>" [--tags tag1,tag2]
+btr curate <domain> <topic> --content "<content>" [--tags tag1,tag2]
 ```
 
 ## Instructions
@@ -35,7 +35,7 @@ Extract tags based on:
 
 For complex content, use interactive mode:
 ```bash
-byterover curate --interactive
+btr curate --interactive
 ```
 
 This walks through domain selection, topic naming, and tag extraction step by step.
@@ -73,7 +73,7 @@ Use kebab-case with descriptive names:
 To update an existing topic:
 
 ```bash
-byterover curate auth jwt-validation --content "..." --update
+btr curate auth jwt-validation --content "..." --update
 ```
 
 The `--update` flag merges new content with existing content.
@@ -98,7 +98,7 @@ User provides a code snippet for database connection pooling.
 4. **Extract tags**: `postgresql`, `connection-pool`, `performance`, `configuration`
 5. **Execute**:
    ```bash
-   byterover curate database postgres-connection-pooling \
+   btr curate database postgres-connection-pooling \
      --content "..." \
      --tags postgresql,connection-pool,performance,configuration
    ```

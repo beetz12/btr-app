@@ -1,5 +1,5 @@
 /**
- * Byterover CLI - Stats Command
+ * BTR CLI - Stats Command
  * Shows statistics about the context tree.
  */
 
@@ -83,7 +83,7 @@ async function formatStats(tree: ReturnType<typeof createContextTree>): Promise<
   const topRetrieved = await getTopRetrieved(tree, 5);
   const domainStats = await getDomainStats(tree);
 
-  header('Byterover Statistics');
+  header('BTR Statistics');
 
   // Overview
   console.log(chalk.dim('  Total Contexts:    '), chalk.bold(String(stats.totalContexts)));
@@ -196,10 +196,10 @@ export function createStatsCommand(): Command {
     .addHelpText('after', `
 Examples:
   ${chalk.dim('# Show statistics')}
-  $ byterover stats
+  $ btr stats
 
   ${chalk.dim('# Output as JSON')}
-  $ byterover stats --json
+  $ btr stats --json
 `)
     .action(statsHandler);
 

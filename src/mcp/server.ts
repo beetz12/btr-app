@@ -1,5 +1,5 @@
 /**
- * Byterover MCP Server
+ * BTR MCP Server
  * Provides both stdio-based MCP server for Cursor integration
  * and in-process tool interface for CLI usage.
  */
@@ -42,7 +42,7 @@ import {
 
 /**
  * Creates and starts an MCP server for use with Cursor (stdio transport).
- * This is the server that runs when `byterover serve` is called.
+ * This is the server that runs when `btr serve` is called.
  *
  * @returns Promise that resolves when the server is running
  */
@@ -57,7 +57,7 @@ export async function createStdioMcpServer(): Promise<void> {
   // Create the MCP server
   const server = new Server(
     {
-      name: 'byterover',
+      name: 'btr',
       version: '1.0.0',
     },
     {
@@ -194,7 +194,7 @@ export async function createStdioMcpServer(): Promise<void> {
   await server.connect(transport);
 
   // Log to stderr (not stdout, which is used for MCP communication)
-  console.error('Byterover MCP server started');
+  console.error('BTR MCP server started');
 }
 
 /**

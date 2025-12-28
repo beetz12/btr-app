@@ -1,5 +1,5 @@
 /**
- * Byterover CLI - Delete Command
+ * BTR CLI - Delete Command
  * Deletes a context from the tree.
  */
 
@@ -76,7 +76,7 @@ async function deleteHandler(
     if (err instanceof ContextNotFoundError) {
       warn(`Context not found: ${err.domain}/${err.topic}`);
       console.log();
-      info('List available contexts with: byterover list');
+      info('List available contexts with: btr list');
       process.exit(1);
     }
     handleError(err);
@@ -95,10 +95,10 @@ export function createDeleteCommand(): Command {
     .addHelpText('after', `
 Examples:
   ${chalk.dim('# Delete with confirmation')}
-  $ byterover delete auth jwt-flow
+  $ btr delete auth jwt-flow
 
   ${chalk.dim('# Delete without confirmation')}
-  $ byterover delete auth jwt-flow --yes
+  $ btr delete auth jwt-flow --yes
 `)
     .action(deleteHandler);
 

@@ -1,6 +1,6 @@
-# Byterover Context Protocol
+# BTR Context Protocol
 
-This project uses Byterover for AI knowledge persistence.
+This project uses BTR for AI knowledge persistence.
 
 ## Before Starting Tasks
 
@@ -10,12 +10,12 @@ Query for existing context when working on:
 - Database operations
 - Error handling patterns
 
-Use the `query_context` MCP tool or: `byterover query "<topic>"`
+Use the `query_context` MCP tool or: `btr query "<topic>"`
 
 ## After Completing Work
 
 When the user confirms code is working:
-1. Ask: "Should I save this pattern to Byterover?"
+1. Ask: "Should I save this pattern to BTR?"
 2. If yes, use the `curate_context` MCP tool
 
 ## Periodic Check-In
@@ -26,7 +26,7 @@ Every 10-15 messages, consider:
 
 ## Available Commands
 
-- Query: `byterover query "<search>"`
-- Capture: `byterover curate <domain> <topic> --content "..."`
-- List: `byterover list [domain]`
-- Stats: `byterover stats`
+- Query: `btr query "<search>"`
+- Capture: `btr curate <domain> <topic> --content "..."`
+- List: `btr list [domain]`
+- Stats: `btr stats`

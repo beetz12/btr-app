@@ -1,17 +1,17 @@
 ---
 name: byterover-stats
-description: Display usage statistics, analytics, and ROI metrics for the Byterover context tree. Use when the user asks "how much time saved", "context statistics", "usage metrics", or wants to see the value of their context library.
+description: Display usage statistics, analytics, and ROI metrics for the BTR context tree. Use when the user asks "how much time saved", "context statistics", "usage metrics", or wants to see the value of their context library.
 allowed-tools: Read, Bash
 ---
 
-# Byterover Stats
+# BTR Stats
 
 Show analytics and ROI metrics for your context library.
 
 ## Quick Start
 
 ```bash
-byterover stats [--format json|table]
+btr stats [--format json|table]
 ```
 
 ## Metrics Displayed
@@ -25,7 +25,7 @@ byterover stats [--format json|table]
 ## Example Output
 
 ```
-Byterover Statistics
+BTR Statistics
 ====================
 
 Total Contexts:     42
@@ -50,7 +50,7 @@ Most Retrieved:
 ### Basic Statistics
 
 ```bash
-byterover stats
+btr stats
 ```
 
 Shows overall statistics in a human-readable table format.
@@ -58,7 +58,7 @@ Shows overall statistics in a human-readable table format.
 ### JSON Output
 
 ```bash
-byterover stats --format json
+btr stats --format json
 ```
 
 Outputs structured JSON for programmatic use or dashboards.
@@ -66,15 +66,15 @@ Outputs structured JSON for programmatic use or dashboards.
 ### Time Period Filter
 
 ```bash
-byterover stats --period 30d   # Last 30 days
-byterover stats --period 7d    # Last 7 days
-byterover stats --period 1y    # Last year
+btr stats --period 30d   # Last 30 days
+btr stats --period 7d    # Last 7 days
+btr stats --period 1y    # Last year
 ```
 
 ### Domain-Specific Stats
 
 ```bash
-byterover stats --domain auth
+btr stats --domain auth
 ```
 
 Shows detailed statistics for a specific domain.
@@ -119,7 +119,7 @@ Options:
 
 ## Tracking Tips
 
-1. **Consistent Retrieval**: Use `byterover query` to ensure retrievals are tracked
+1. **Consistent Retrieval**: Use `btr query` to ensure retrievals are tracked
 
 2. **Review Regularly**: Check stats monthly to identify valuable patterns
 
@@ -133,8 +133,8 @@ Export stats for external dashboards:
 
 ```bash
 # Daily export to JSON
-byterover stats --format json > /path/to/metrics/byterover-$(date +%Y%m%d).json
+btr stats --format json > /path/to/metrics/byterover-$(date +%Y%m%d).json
 
 # Append to CSV log
-byterover stats --format csv >> /path/to/metrics/byterover-stats.csv
+btr stats --format csv >> /path/to/metrics/byterover-stats.csv
 ```

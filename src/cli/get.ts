@@ -1,5 +1,5 @@
 /**
- * Byterover CLI - Get Command
+ * BTR CLI - Get Command
  * Retrieves and displays a specific context.
  */
 
@@ -142,7 +142,7 @@ async function getHandler(
     if (err instanceof ContextNotFoundError) {
       warn(`Context not found: ${err.domain}/${err.topic}`);
       console.log();
-      info('List available contexts with: byterover list');
+      info('List available contexts with: btr list');
       process.exit(1);
     }
     handleError(err);
@@ -162,13 +162,13 @@ export function createGetCommand(): Command {
     .addHelpText('after', `
 Examples:
   ${chalk.dim('# Get a context')}
-  $ byterover get auth jwt-flow
+  $ btr get auth jwt-flow
 
   ${chalk.dim('# Output as JSON')}
-  $ byterover get auth jwt-flow --json
+  $ btr get auth jwt-flow --json
 
   ${chalk.dim('# Get raw content only')}
-  $ byterover get auth jwt-flow --raw > jwt-flow.md
+  $ btr get auth jwt-flow --raw > jwt-flow.md
 `)
     .action(getHandler);
 

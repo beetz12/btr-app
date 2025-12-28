@@ -482,9 +482,9 @@ async function runSubagentFallback(
 
       case 'context-curator': {
         response = `To curate context, please use the CLI:\n\n`;
-        response += `byterover curate -d <domain> -t <topic> -c "Your content here"\n\n`;
+        response += `btr curate -d <domain> -t <topic> -c "Your content here"\n\n`;
         response += `Or use the interactive mode:\n`;
-        response += `byterover curate --interactive\n\n`;
+        response += `btr curate --interactive\n\n`;
         response += `AI-assisted curation requires an ANTHROPIC_API_KEY.`;
         break;
       }
@@ -533,7 +533,7 @@ async function runSubagentFallback(
           response += `\nFor detailed relationship analysis, set ANTHROPIC_API_KEY.`;
         } else {
           response = `No domains found. Create some contexts first using:\n`;
-          response += `byterover curate -d <domain> -t <topic> -c "content"`;
+          response += `btr curate -d <domain> -t <topic> -c "content"`;
         }
         break;
       }

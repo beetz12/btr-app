@@ -1,17 +1,17 @@
 ---
 name: byterover-query
-description: Search and retrieve relevant contexts from the Byterover context tree using natural language queries. Use when the user asks "how did we implement", "what's our pattern for", "find context about", or needs project-specific knowledge.
+description: Search and retrieve relevant contexts from the BTR context tree using natural language queries. Use when the user asks "how did we implement", "what's our pattern for", "find context about", or needs project-specific knowledge.
 allowed-tools: Read, Grep, Glob, Bash
 ---
 
-# Byterover Query
+# BTR Query
 
 Find and retrieve relevant context using intelligent search.
 
 ## Quick Start
 
 ```bash
-byterover query "<natural language query>" [--domain <domain>] [--limit <n>]
+btr query "<natural language query>" [--domain <domain>] [--limit <n>]
 ```
 
 ## Instructions
@@ -27,17 +27,17 @@ byterover query "<natural language query>" [--domain <domain>] [--limit <n>]
 
 ### Find authentication patterns
 ```bash
-byterover query "how do we handle JWT authentication"
+btr query "how do we handle JWT authentication"
 ```
 
 ### Search within a specific domain
 ```bash
-byterover query "rate limiting implementation" --domain api
+btr query "rate limiting implementation" --domain api
 ```
 
 ### Get more results
 ```bash
-byterover query "error handling" --limit 10
+btr query "error handling" --limit 10
 ```
 
 For advanced query patterns, see [advanced-queries.md](advanced-queries.md).

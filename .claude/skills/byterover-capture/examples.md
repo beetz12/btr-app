@@ -1,4 +1,4 @@
-# Byterover Capture Examples
+# BTR Capture Examples
 
 This document provides comprehensive examples of using the byterover-capture skill.
 
@@ -10,7 +10,7 @@ This document provides comprehensive examples of using the byterover-capture ski
 
 **Action:**
 ```bash
-byterover curate frontend debounce-utility --content "$(cat <<'EOF'
+btr curate frontend debounce-utility --content "$(cat <<'EOF'
 /**
  * Creates a debounced function that delays invoking func until after wait milliseconds
  * have elapsed since the last time the debounced function was invoked.
@@ -41,7 +41,7 @@ EOF
 
 **Action:**
 ```bash
-byterover curate api rate-limiting-middleware --content "$(cat <<'EOF'
+btr curate api rate-limiting-middleware --content "$(cat <<'EOF'
 import rateLimit from 'express-rate-limit';
 import RedisStore from 'rate-limit-redis';
 import { redisClient } from './redis';
@@ -74,7 +74,7 @@ EOF
 
 **Action:**
 ```bash
-byterover curate architecture database-selection --content "$(cat <<'EOF'
+btr curate architecture database-selection --content "$(cat <<'EOF'
 # Database Selection: PostgreSQL over MongoDB
 
 ## Decision
@@ -100,7 +100,7 @@ EOF
 
 **Action:**
 ```bash
-byterover curate security input-validation --content "$(cat <<'EOF'
+btr curate security input-validation --content "$(cat <<'EOF'
 # Input Validation Strategy
 
 All user inputs must be validated using Zod schemas before processing:
@@ -128,7 +128,7 @@ EOF
 
 **Action:**
 ```bash
-byterover curate devops docker-compose-dev --content "$(cat <<'EOF'
+btr curate devops docker-compose-dev --content "$(cat <<'EOF'
 version: '3.8'
 
 services:
@@ -172,7 +172,7 @@ EOF
 
 **Action:**
 ```bash
-byterover curate testing api-mocking-pattern --content "$(cat <<'EOF'
+btr curate testing api-mocking-pattern --content "$(cat <<'EOF'
 # External API Mocking Pattern
 
 Use MSW (Mock Service Worker) for consistent API mocking:

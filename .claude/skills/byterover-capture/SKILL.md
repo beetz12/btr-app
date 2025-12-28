@@ -1,10 +1,10 @@
 ---
 name: byterover-capture
-description: Capture code snippets, patterns, and context from the current conversation and store them in the Byterover context tree. Use when the user says "save this", "remember this pattern", "capture this context", or wants to preserve knowledge for later reuse.
+description: Capture code snippets, patterns, and context from the current conversation and store them in the BTR context tree. Use when the user says "save this", "remember this pattern", "capture this context", or wants to preserve knowledge for later reuse.
 allowed-tools: Read, Write, Bash
 ---
 
-# Byterover Capture
+# BTR Capture
 
 Capture and store valuable context for future retrieval.
 
@@ -29,7 +29,7 @@ After ANY of these events, ASK the user if they want to save the context:
 User: "That fixed the authentication issue, thanks!"
 
 Claude: "Great! The JWT refresh token rotation pattern we implemented
-could be valuable for future auth work. Should I save this to Byterover?
+could be valuable for future auth work. Should I save this to BTR?
 
 I'd capture:
 - Domain: auth
@@ -49,7 +49,7 @@ Every 10-15 messages during active development, consider:
 ## Quick Start
 
 ```bash
-byterover curate <domain> <topic> --content "<content>" [--tags tag1,tag2]
+btr curate <domain> <topic> --content "<content>" [--tags tag1,tag2]
 ```
 
 ## Instructions
@@ -76,13 +76,13 @@ byterover curate <domain> <topic> --content "<content>" [--tags tag1,tag2]
 ### Save a code pattern
 User: "Save this JWT validation pattern"
 ```bash
-byterover curate auth jwt-validation --content "..." --tags security,tokens,middleware
+btr curate auth jwt-validation --content "..." --tags security,tokens,middleware
 ```
 
 ### Save a design decision
 User: "Remember why we chose Redis for caching"
 ```bash
-byterover curate architecture caching-decision --content "..." --tags redis,decisions,performance
+btr curate architecture caching-decision --content "..." --tags redis,decisions,performance
 ```
 
 For more examples, see [examples.md](examples.md).

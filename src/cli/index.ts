@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Byterover CLI - Main Entry Point
+ * BTR CLI - Main Entry Point
  * Context Intelligence for AI-Assisted Development
  */
 
@@ -27,28 +27,28 @@ function createProgram(): Command {
   const program = new Command();
 
   program
-    .name('byterover')
+    .name('btr')
     .description('Context Intelligence for AI-Assisted Development')
     .version(VERSION, '-V, --version', 'Output the version number')
     .addHelpText('beforeAll', `
-${chalk.bold.cyan('Byterover')} - Context Intelligence for AI-Assisted Development
+${chalk.bold.cyan('BTR')} - Context Intelligence for AI-Assisted Development
 `)
     .addHelpText('afterAll', `
 ${chalk.bold('Quick Start:')}
 
-  ${chalk.dim('1.')} Initialize Byterover:
-     ${chalk.cyan('$ byterover init')}
+  ${chalk.dim('1.')} Initialize BTR:
+     ${chalk.cyan('$ btr init')}
 
   ${chalk.dim('2.')} Add your first context:
-     ${chalk.cyan('$ byterover curate auth jwt-flow --content "Your JWT implementation..."')}
+     ${chalk.cyan('$ btr curate auth jwt-flow --content "Your JWT implementation..."')}
 
   ${chalk.dim('3.')} Search your contexts:
-     ${chalk.cyan('$ byterover query "authentication"')}
+     ${chalk.cyan('$ btr query "authentication"')}
 
 ${chalk.bold('Learn More:')}
 
-  Documentation: ${chalk.cyan('https://github.com/byterover/byterover')}
-  Report Issues: ${chalk.cyan('https://github.com/byterover/byterover/issues')}
+  Documentation: ${chalk.cyan('https://github.com/beetz12/btr-cli')}
+  Report Issues: ${chalk.cyan('https://github.com/beetz12/btr-cli/issues')}
 `);
 
   // Register all commands

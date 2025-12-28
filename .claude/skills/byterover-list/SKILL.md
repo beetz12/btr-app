@@ -1,10 +1,10 @@
 ---
 name: byterover-list
-description: Browse and visualize the Byterover context tree structure, showing all domains and topics. Use when the user asks "what contexts do we have", "show all domains", "list topics in auth", or wants to explore available knowledge.
+description: Browse and visualize the BTR context tree structure, showing all domains and topics. Use when the user asks "what contexts do we have", "show all domains", "list topics in auth", or wants to explore available knowledge.
 allowed-tools: Read, Glob, Bash
 ---
 
-# Byterover List
+# BTR List
 
 Browse and visualize the context tree structure.
 
@@ -12,13 +12,13 @@ Browse and visualize the context tree structure.
 
 ```bash
 # List all domains
-byterover list
+btr list
 
 # List topics in a specific domain
-byterover list <domain>
+btr list <domain>
 
 # Show full details
-byterover list --verbose
+btr list --verbose
 ```
 
 ## Instructions
@@ -31,7 +31,7 @@ byterover list --verbose
 ## Output Format
 
 ```
-Byterover Context Tree
+BTR Context Tree
 =======================
 auth (3 topics)
   ├── jwt-validation
@@ -53,7 +53,7 @@ Total: 6 contexts across 3 domains
 ### List All Domains
 
 ```bash
-byterover list
+btr list
 ```
 
 Shows all domains with topic counts.
@@ -61,7 +61,7 @@ Shows all domains with topic counts.
 ### List Topics in a Domain
 
 ```bash
-byterover list auth
+btr list auth
 ```
 
 Shows all topics within the specified domain with their metadata.
@@ -69,7 +69,7 @@ Shows all topics within the specified domain with their metadata.
 ### Verbose Listing
 
 ```bash
-byterover list --verbose
+btr list --verbose
 ```
 
 Shows full details including:
@@ -82,7 +82,7 @@ Shows full details including:
 ### JSON Output
 
 ```bash
-byterover list --format json
+btr list --format json
 ```
 
 Outputs structured JSON for programmatic use.
@@ -93,17 +93,17 @@ Outputs structured JSON for programmatic use.
 
 1. List all domains to see what's available:
    ```bash
-   byterover list
+   btr list
    ```
 
 2. Drill into a relevant domain:
    ```bash
-   byterover list auth
+   btr list auth
    ```
 
 3. Query for specific content:
    ```bash
-   byterover query "JWT refresh token flow" --domain auth
+   btr query "JWT refresh token flow" --domain auth
    ```
 
 ### Audit Context Coverage
@@ -111,17 +111,17 @@ Outputs structured JSON for programmatic use.
 Use verbose listing to identify gaps:
 
 ```bash
-byterover list --verbose --format json | jq '.domains | map({name: .name, count: .topics | length})'
+btr list --verbose --format json | jq '.domains | map({name: .name, count: .topics | length})'
 ```
 
 ### Find Recently Added Contexts
 
 ```bash
-byterover list --sort created --limit 10
+btr list --sort created --limit 10
 ```
 
 ## Tips
 
-- Use `byterover list` regularly to stay aware of available context
+- Use `btr list` regularly to stay aware of available context
 - When a domain has many topics, use `--filter` to narrow down
-- Combine with `byterover stats` to see which contexts are most valuable
+- Combine with `btr stats` to see which contexts are most valuable

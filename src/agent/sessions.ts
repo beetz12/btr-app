@@ -1,5 +1,5 @@
 /**
- * Byterover Agent Sessions
+ * BTR Agent Sessions
  * Provides session persistence for multi-turn agent conversations.
  */
 
@@ -49,7 +49,7 @@ export interface ListSessionsOptions {
 }
 
 /** Default storage path for sessions */
-const DEFAULT_SESSIONS_PATH = join(homedir(), '.byterover', 'sessions');
+const DEFAULT_SESSIONS_PATH = join(homedir(), '.btr', 'sessions');
 
 /**
  * Session manager for persisting agent conversations.
@@ -62,7 +62,7 @@ export class SessionManager {
   /**
    * Creates a new SessionManager instance.
    *
-   * @param basePath - Base path for session storage (defaults to ~/.byterover/sessions)
+   * @param basePath - Base path for session storage (defaults to ~/.btr/sessions)
    */
   constructor(basePath: string = DEFAULT_SESSIONS_PATH) {
     this.basePath = basePath;

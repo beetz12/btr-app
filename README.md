@@ -1,12 +1,12 @@
-# Byterover
+# BTR (Byterover Context CLI)
 
 **Context Intelligence for AI-Assisted Development**
 
-Byterover is a context management system that helps developers maintain and retrieve project-specific knowledge when working with AI coding assistants like Claude Code and Cursor.
+BTR is a context management system that helps developers maintain and retrieve project-specific knowledge when working with AI coding assistants like Claude Code and Cursor.
 
 ## Overview
 
-When working with AI assistants on complex codebases, you often need to repeatedly explain the same concepts, patterns, and decisions. Byterover solves this by:
+When working with AI assistants on complex codebases, you often need to repeatedly explain the same concepts, patterns, and decisions. BTR solves this by:
 
 - **Capturing** code patterns, architecture decisions, and domain knowledge
 - **Organizing** context into a searchable hierarchical tree
@@ -17,10 +17,12 @@ When working with AI assistants on complex codebases, you often need to repeated
 
 - Hierarchical context organization (domains and topics)
 - Natural language search with relevance scoring
+- AI-powered terminal agent for intelligent context search
 - Usage tracking and ROI metrics
-- Claude Code skill integration
+- Claude Code skill integration with proactive capture
 - Cursor MCP server for seamless IDE integration
 - JSON file-based storage (no external dependencies)
+- Auto-setup for Cursor and Claude Desktop
 
 ## Installation
 
@@ -28,37 +30,48 @@ When working with AI assistants on complex codebases, you often need to repeated
 
 - Node.js 20.0.0 or higher
 - npm or yarn
+- (Optional) Anthropic API key for agent functionality
 
-### Install from npm
+### Install from GitHub
 
 ```bash
-npm install -g byterover
+# Install globally from GitHub
+npm install -g github:beetz12/btr-cli
+
+# The prepare script automatically builds the CLI
 ```
 
-### Install from source
+### Install from Source
 
 ```bash
-git clone https://github.com/byterover/byterover.git
-cd byterover
+git clone https://github.com/beetz12/btr-cli.git
+cd btr-cli
 npm install
 npm run build
-npm link  # Makes 'byterover' available globally
+npm link  # Makes 'btr' available globally
+```
+
+### Verify Installation
+
+```bash
+btr --version
+# Output: 1.0.0
 ```
 
 ## Quick Start
 
-### 1. Initialize Byterover
+### 1. Initialize BTR
 
 ```bash
-byterover init
+btr init
 ```
 
-This creates the context storage directory at `~/.byterover/contexts/`.
+This creates the context storage directory at `~/.btr/tree/`.
 
 ### 2. Add Your First Context
 
 ```bash
-byterover curate auth jwt-validation \
+btr curate auth jwt-validation \
   --content "# JWT Validation\n\nOur JWT tokens use RS256 signing..." \
   --tags security,authentication,jwt
 ```
@@ -66,43 +79,55 @@ byterover curate auth jwt-validation \
 ### 3. Search Your Contexts
 
 ```bash
-byterover query "JWT authentication"
+btr query "JWT authentication"
 ```
 
 ### 4. View Your Context Tree
 
 ```bash
-byterover list
-byterover list auth  # List topics in 'auth' domain
+btr list
+btr list auth  # List topics in 'auth' domain
 ```
 
-### 5. Run the Demo
+### 5. Use the AI Agent (requires ANTHROPIC_API_KEY)
 
 ```bash
-./demo.sh
+export ANTHROPIC_API_KEY="your-api-key"
+
+# Single query
+btr agent "How did we implement JWT validation?"
+
+# Interactive mode
+btr agent --interactive
 ```
 
-The demo script initializes Byterover and populates sample contexts demonstrating common patterns.
+### 6. Auto-Configure IDE Integrations
+
+```bash
+btr setup --auto
+```
+
+This automatically configures:
+- Cursor MCP server (`~/.cursor/mcp.json`)
+- Claude Desktop MCP server
+- Claude Code Skills (`.claude/skills/`)
 
 ## CLI Reference
 
-### `byterover init`
+### `btr init`
 
 Initialize the context tree storage.
 
 ```bash
-byterover init [--force]
+btr init [--force]
 ```
 
-Options:
-- `--force`: Reinitialize even if already initialized
-
-### `byterover curate <domain> <topic>`
+### `btr curate <domain> <topic>`
 
 Add or update a context node.
 
 ```bash
-byterover curate <domain> <topic> --content "<content>" [options]
+btr curate <domain> <topic> --content "<content>" [options]
 ```
 
 Options:
@@ -115,349 +140,168 @@ Examples:
 
 ```bash
 # Add context with inline content
-byterover curate auth jwt-flow --content "# JWT Flow\n\n..."
+btr curate auth jwt-flow --content "# JWT Flow\n\n..."
 
 # Add context from file
-cat patterns/jwt.md | byterover curate auth jwt-flow
+cat patterns/jwt.md | btr curate auth jwt-flow
 
 # Add with tags
-byterover curate api rate-limiting \
+btr curate api rate-limiting \
   --content "..." \
   --tags api,redis,middleware
 ```
 
-### `byterover query <query>`
+### `btr query <query>`
 
 Search for relevant contexts.
 
 ```bash
-byterover query "<query>" [options]
+btr query "<query>" [options]
 ```
 
 Options:
 - `--domain, -d`: Filter by domain
-- `--tags, -t`: Filter by tags (comma-separated)
-- `--limit, -n`: Maximum results (default: 10)
-- `--json`: Output as JSON
+- `--limit, -l`: Maximum results (default: 5)
+- `--json, -j`: Output as JSON
 
-Examples:
+### `btr agent [prompt]`
+
+Run the AI-powered context agent.
 
 ```bash
-# Basic search
-byterover query "authentication"
-
-# Search in specific domain
-byterover query "token validation" --domain auth
-
-# Limit results
-byterover query "middleware" --limit 5
+btr agent "How does authentication work?"
+btr agent --interactive
 ```
 
-### `byterover list [domain]`
+Options:
+- `--interactive, -i`: Run in interactive REPL mode
+- `--verbose, -v`: Enable verbose logging
+- `--model, -m`: Specify model (default: claude-sonnet-4-20250514)
+
+### `btr list [domain]`
 
 Browse the context tree structure.
 
 ```bash
-byterover list [domain] [options]
+btr list
+btr list auth --verbose
 ```
 
-Options:
-- `--json`: Output as JSON
-- `--verbose, -v`: Show additional details
-
-Examples:
-
-```bash
-# List all domains
-byterover list
-
-# List topics in a domain
-byterover list auth
-
-# JSON output
-byterover list --json
-```
-
-### `byterover get <domain> <topic>`
+### `btr get <domain> <topic>`
 
 Retrieve a specific context.
 
 ```bash
-byterover get <domain> <topic> [options]
+btr get auth jwt-validation
+btr get auth jwt-validation --json
+btr get auth jwt-validation --raw > jwt.md
 ```
 
-Options:
-- `--json`: Output as JSON
-- `--content-only`: Output only the content
-
-Examples:
-
-```bash
-# Get full context
-byterover get auth jwt-validation
-
-# Get content only (for piping)
-byterover get auth jwt-validation --content-only > jwt.md
-```
-
-### `byterover delete <domain> <topic>`
+### `btr delete <domain> <topic>`
 
 Remove a context from the tree.
 
 ```bash
-byterover delete <domain> <topic> [--force]
+btr delete auth jwt-validation
+btr delete auth jwt-validation --yes  # Skip confirmation
 ```
 
-Options:
-- `--force, -f`: Skip confirmation prompt
-
-### `byterover stats`
+### `btr stats`
 
 Display usage statistics and ROI metrics.
 
 ```bash
-byterover stats [options]
+btr stats
+btr stats --json
 ```
 
-Options:
-- `--json`: Output as JSON
+### `btr serve`
 
-### `byterover serve`
-
-Start the MCP server for Cursor integration.
+Start the MCP server for Cursor/Claude Desktop integration.
 
 ```bash
-byterover serve
+btr serve
 ```
 
-## Claude Code Integration
+### `btr setup`
 
-Byterover includes Claude Code skills for AI-assisted context management.
+Auto-configure IDE integrations.
 
-### Available Skills
-
-| Skill | Trigger Phrases |
-|-------|-----------------|
-| `byterover-capture` | "save this", "remember this pattern" |
-| `byterover-query` | "how did we implement", "find context about" |
-| `byterover-list` | "show all domains", "list contexts" |
-| `byterover-curate` | "add to context tree" |
-| `byterover-stats` | "context statistics", "time saved" |
-
-### Setup
-
-The skills are located in `.claude/skills/`. Claude Code automatically discovers and uses these skills when appropriate phrases are detected.
-
-### Example Interactions
-
-```
-User: "Save this JWT validation pattern"
-Claude: [Uses byterover-capture skill to store the pattern]
-
-User: "How did we implement rate limiting?"
-Claude: [Uses byterover-query skill to find relevant context]
-
-User: "Show me all auth-related contexts"
-Claude: [Uses byterover-list skill to display the auth domain]
+```bash
+btr setup              # Interactive
+btr setup --auto       # Non-interactive
+btr setup --dry-run    # Preview changes
 ```
 
-## Cursor MCP Integration
+## IDE Integration
 
-Byterover can run as an MCP (Model Context Protocol) server for Cursor IDE.
+### Cursor Integration
 
-### Setup
+The MCP server integrates with Cursor for seamless context access.
 
-1. Add Byterover to your Cursor MCP configuration:
+**Auto Setup:**
+```bash
+btr setup --auto
+```
 
-**~/.cursor/mcp_settings.json**
+**Manual Setup:**
+
+Add to `~/.cursor/mcp.json`:
 ```json
 {
   "mcpServers": {
-    "byterover": {
-      "command": "npx",
-      "args": ["byterover", "serve"]
-    }
-  }
-}
-```
-
-Or with global installation:
-
-```json
-{
-  "mcpServers": {
-    "byterover": {
-      "command": "byterover",
+    "btr": {
+      "command": "btr",
       "args": ["serve"]
     }
   }
 }
 ```
 
-2. Restart Cursor to activate the MCP server.
+### Claude Code Integration
 
-### Available MCP Tools
+BTR includes Claude Code skills for proactive context capture.
 
-| Tool | Description |
-|------|-------------|
-| `query_context` | Search for relevant project knowledge |
-| `curate_context` | Add or update context |
-| `list_contexts` | Browse the context tree |
-| `get_context` | Retrieve a specific context |
-| `delete_context` | Remove a context |
-| `get_stats` | Get usage statistics |
+**Available Skills:**
 
-## Programmatic API
+| Skill | Purpose |
+|-------|---------|
+| `byterover-capture` | Proactive pattern capture after confirmed implementations |
+| `byterover-query` | Search contexts using natural language |
+| `byterover-curate` | Add contexts with AI-powered metadata extraction |
+| `byterover-list` | Browse the context tree |
+| `byterover-stats` | View usage analytics |
 
-Byterover can be used programmatically in your Node.js applications.
+**Proactive Capture:**
 
-### Basic Usage
+When you confirm code is working ("That works!", "Perfect!"), Claude will automatically ask if you want to save the pattern to BTR.
 
-```typescript
-import {
-  createContextTree,
-  createInitializedMcpTools,
-} from 'byterover';
+### Claude Desktop Integration
 
-// Create and initialize the context tree
-const tree = createContextTree();
-await tree.initialize();
+Add to your Claude Desktop config:
 
-// Add a context
-const context = await tree.curate({
-  domain: 'auth',
-  topic: 'jwt-validation',
-  content: 'JWT validation implementation...',
-  tags: ['security', 'authentication'],
-});
+**macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
+**Linux:** `~/.config/Claude/claude_desktop_config.json`
+**Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
 
-// Search for contexts
-const results = await tree.search({
-  query: 'authentication',
-  domains: ['auth'],
-  limit: 5,
-});
-
-// Get statistics
-const stats = await tree.getStats();
-console.log(`Total contexts: ${stats.totalContexts}`);
-```
-
-### Using MCP Tools Interface
-
-```typescript
-import { createInitializedMcpTools } from 'byterover';
-
-// Create initialized tools
-const tools = await createInitializedMcpTools();
-
-// Query contexts
-const results = await tools.queryContext({
-  query: 'authentication',
-  limit: 5,
-});
-
-// List all domains
-const domains = await tools.listContexts({});
-
-// Get specific context
-const context = await tools.getContext({
-  domain: 'auth',
-  topic: 'jwt-validation',
-});
-```
-
-### API Reference
-
-#### ContextTree
-
-```typescript
-class ContextTree {
-  // Initialize the tree (must be called first)
-  initialize(): Promise<void>;
-
-  // Add or update a context
-  curate(input: CurateInput): Promise<ContextNode>;
-
-  // Get a context (returns null if not found)
-  get(domain: string, topic: string): Promise<ContextNode | null>;
-
-  // Get a context (throws if not found)
-  getOrThrow(domain: string, topic: string): Promise<ContextNode>;
-
-  // Delete a context
-  delete(domain: string, topic: string): Promise<boolean>;
-
-  // Search for contexts
-  search(query: SearchQuery): Promise<SearchResult[]>;
-
-  // List all domains
-  listDomains(): Promise<string[]>;
-
-  // List topics in a domain
-  listTopics(domain: string): Promise<string[]>;
-
-  // List all contexts
-  listAll(): Promise<ContextNode[]>;
-
-  // Get usage statistics
-  getStats(): Promise<TreeStats>;
-}
-```
-
-#### Types
-
-```typescript
-interface ContextNode {
-  id: string;
-  domain: string;
-  topic: string;
-  content: string;
-  summary?: string;
-  metadata: ContextMetadata;
-  relatedContexts?: string[];
-}
-
-interface ContextMetadata {
-  tags: string[];
-  sourceFile?: string;
-  language?: string;
-  createdAt: string;
-  updatedAt: string;
-  version: number;
-  contentHash: string;
-  usageCount: number;
-}
-
-interface SearchQuery {
-  query: string;
-  domains?: string[];
-  tags?: string[];
-  limit?: number;
-}
-
-interface SearchResult {
-  context: ContextNode;
-  score: number;
-  matchedTerms: string[];
-}
-
-interface TreeStats {
-  totalContexts: number;
-  totalDomains: number;
-  totalRetrievals: number;
-  contextsByDomain: Record<string, number>;
-  topTags: Array<{ tag: string; count: number }>;
+```json
+{
+  "mcpServers": {
+    "btr": {
+      "command": "btr",
+      "args": ["serve"]
+    }
+  }
 }
 ```
 
 ## Storage
 
-Byterover stores contexts as JSON files in a hierarchical directory structure:
+BTR stores contexts as JSON files in a hierarchical directory structure:
 
 ```
-~/.byterover/
-  contexts/
+~/.btr/
+  tree/
     auth/
       jwt-validation.json
       oauth-google.json
@@ -465,18 +309,90 @@ Byterover stores contexts as JSON files in a hierarchical directory structure:
       rate-limiting.json
     database/
       connection-pooling.json
+  sessions/
+    <session-id>.json
+  config.json
 ```
 
-Each context file contains the full `ContextNode` with metadata.
+## Testing the Implementation
 
-### Custom Storage Path
+### Run All Tests
 
 ```bash
-# CLI: Use custom path
-BYTEROVER_STORAGE_PATH=/custom/path byterover list
+npm test           # Watch mode
+npm run test:run   # Single run
+```
 
-# Programmatic
-const tree = createContextTree('/custom/path');
+Expected: 122 tests passing
+
+### Manual Testing
+
+```bash
+# Initialize
+btr init
+
+# Add sample context
+btr curate demo test-pattern --content "This is a test pattern"
+
+# Query it
+btr query "test pattern"
+
+# View tree
+btr list
+
+# Test agent (requires API key)
+export ANTHROPIC_API_KEY="your-key"
+btr agent "What patterns do we have?"
+
+# Test MCP server
+btr serve  # Press Ctrl+C to stop
+```
+
+### Expected Results
+
+1. **`btr init`**: Creates `~/.btr/tree/` directory
+2. **`btr curate`**: Displays success message with context ID
+3. **`btr query`**: Shows matching results with relevance scores
+4. **`btr list`**: Shows tree structure with domains and topics
+5. **`btr agent`**: Returns AI-generated response using context
+6. **`btr serve`**: Starts MCP server, logs "BTR MCP server started"
+7. **`btr setup`**: Configures IDE integrations and installs Skills
+
+## Architecture
+
+```
+btr-cli/
+├── src/
+│   ├── core/           # Context tree implementation
+│   │   ├── context-tree.ts   # Main ContextTree class
+│   │   ├── storage.ts        # JSON file storage adapter
+│   │   ├── types.ts          # TypeScript interfaces
+│   │   └── errors.ts         # Custom error classes
+│   ├── agent/          # AI agent with Anthropic SDK
+│   │   ├── byterover-agent.ts # Agent implementation
+│   │   └── sessions.ts        # Session persistence
+│   ├── mcp/            # MCP server and tools
+│   │   ├── server.ts         # MCP server (stdio transport)
+│   │   └── tools.ts          # Tool definitions
+│   └── cli/            # CLI commands
+│       ├── index.ts    # Main entry point
+│       ├── init.ts     # btr init
+│       ├── curate.ts   # btr curate
+│       ├── query.ts    # btr query
+│       ├── list.ts     # btr list
+│       ├── get.ts      # btr get
+│       ├── delete.ts   # btr delete
+│       ├── stats.ts    # btr stats
+│       ├── serve.ts    # btr serve
+│       ├── setup.ts    # btr setup
+│       └── agent.ts    # btr agent
+├── .claude/
+│   └── skills/         # Claude Code skills (5 files)
+├── .cursorrules        # Cursor integration protocol
+├── tests/              # 122 passing tests
+├── docs/
+│   └── INTEGRATION_GUIDE.md
+└── package.json
 ```
 
 ## Development
@@ -500,81 +416,11 @@ npm run test:run   # Single run
 npm run lint
 ```
 
-### Run Demo
-
-```bash
-./demo.sh
-```
-
-## Best Practices
-
-### Domain Organization
-
-Organize contexts into logical domains:
-
-| Domain | Use For |
-|--------|---------|
-| `auth` | Authentication, authorization, sessions |
-| `api` | REST endpoints, GraphQL, rate limiting |
-| `database` | Queries, migrations, connection pooling |
-| `frontend` | Components, state management, styling |
-| `testing` | Test patterns, mocking, fixtures |
-| `devops` | Deployment, CI/CD, monitoring |
-| `architecture` | Design decisions, patterns |
-
-### Topic Naming
-
-Use kebab-case with descriptive names:
-
-- `jwt-validation` (not `jwt`)
-- `postgres-connection-pooling` (not `db-config`)
-- `react-form-validation-hook` (not `form`)
-
-### Content Guidelines
-
-Include in your contexts:
-
-1. **The What**: Actual code or configuration
-2. **The Why**: Reason for this approach
-3. **The When**: When to use this pattern
-4. **Usage Examples**: How to apply it
-5. **Caveats**: Any gotchas or limitations
-
-### Tagging Strategy
-
-Use consistent tags for:
-
-- **Technologies**: `typescript`, `react`, `prisma`
-- **Patterns**: `singleton`, `middleware`, `decorator`
-- **Concepts**: `authentication`, `caching`, `validation`
-- **Categories**: `security`, `performance`, `best-practice`
-
-## Troubleshooting
-
-### Context tree not initialized
-
-```
-Error: ContextTree not initialized. Call initialize() first.
-```
-
-Run `byterover init` or call `tree.initialize()` programmatically.
-
-### MCP server not connecting
-
-1. Check that Byterover is installed: `byterover --version`
-2. Verify MCP configuration in `~/.cursor/mcp_settings.json`
-3. Restart Cursor after configuration changes
-
-### Search returns no results
-
-- Check that contexts exist: `byterover list`
-- Try broader search terms
-- Remove domain/tag filters
-
-## Contributing
-
-Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
 ## License
 
 MIT License - see [LICENSE](LICENSE) for details.
+
+## Related Documentation
+
+- [Integration Guide](docs/INTEGRATION_GUIDE.md) - Detailed setup instructions
+- [Assignment Answers](assignment.md) - Design rationale and implementation details

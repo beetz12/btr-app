@@ -1,5 +1,5 @@
 /**
- * Byterover CLI - List Command
+ * BTR CLI - List Command
  * Lists domains and topics in the context tree.
  */
 
@@ -33,7 +33,7 @@ async function formatAllDomains(
   if (domains.length === 0) {
     warn('No contexts found.');
     console.log();
-    info('Add your first context with: byterover curate <domain> <topic> --content "..."');
+    info('Add your first context with: btr curate <domain> <topic> --content "..."');
     return;
   }
 
@@ -61,7 +61,7 @@ async function formatAllDomains(
   }
 
   // Display tree
-  header('Byterover Context Tree');
+  header('BTR Context Tree');
   console.log(formatDomainTree(domainTopics));
 
   // Summary
@@ -178,7 +178,7 @@ async function listHandler(domain: string | undefined, options: ListOptions): Pr
     if (err instanceof DomainNotFoundError) {
       warn(`Domain not found: ${err.domain}`);
       console.log();
-      info('List all domains with: byterover list');
+      info('List all domains with: btr list');
       process.exit(1);
     }
     handleError(err);
@@ -197,16 +197,16 @@ export function createListCommand(): Command {
     .addHelpText('after', `
 Examples:
   ${chalk.dim('# List all domains')}
-  $ byterover list
+  $ btr list
 
   ${chalk.dim('# List topics in a domain')}
-  $ byterover list auth
+  $ btr list auth
 
   ${chalk.dim('# Verbose output with details')}
-  $ byterover list auth --verbose
+  $ btr list auth --verbose
 
   ${chalk.dim('# Output as JSON')}
-  $ byterover list --json
+  $ btr list --json
 `)
     .action(listHandler);
 

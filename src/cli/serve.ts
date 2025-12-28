@@ -1,5 +1,5 @@
 /**
- * Byterover CLI - Serve Command
+ * BTR CLI - Serve Command
  * Starts the MCP server for Cursor integration.
  */
 
@@ -21,7 +21,7 @@ async function serveHandler(options: ServeOptions): Promise<void> {
     if (options.verbose) {
       info('Verbose mode enabled');
     }
-    info('Starting Byterover MCP server...');
+    info('Starting BTR MCP server...');
 
     // Dynamic import to avoid loading MCP dependencies unless needed
     const { createStdioMcpServer } = await import('../mcp/server.js');
@@ -36,12 +36,12 @@ async function serveHandler(options: ServeOptions): Promise<void> {
       console.log(chalk.dim('For now, you can use the CLI commands directly.'));
       console.log();
       console.log('Available commands:');
-      console.log(`  ${chalk.cyan('byterover init')}     - Initialize the context tree`);
-      console.log(`  ${chalk.cyan('byterover curate')}   - Add or update context`);
-      console.log(`  ${chalk.cyan('byterover query')}    - Search for contexts`);
-      console.log(`  ${chalk.cyan('byterover list')}     - List domains and topics`);
-      console.log(`  ${chalk.cyan('byterover get')}      - Get a specific context`);
-      console.log(`  ${chalk.cyan('byterover stats')}    - Show usage statistics`);
+      console.log(`  ${chalk.cyan('btr init')}     - Initialize the context tree`);
+      console.log(`  ${chalk.cyan('btr curate')}   - Add or update context`);
+      console.log(`  ${chalk.cyan('btr query')}    - Search for contexts`);
+      console.log(`  ${chalk.cyan('btr list')}     - List domains and topics`);
+      console.log(`  ${chalk.cyan('btr get')}      - Get a specific context`);
+      console.log(`  ${chalk.cyan('btr stats')}    - Show usage statistics`);
       process.exit(1);
     }
     handleError(err);
@@ -63,8 +63,8 @@ ${chalk.bold('Configuration for Cursor:')}
 Add the following to your Cursor settings (mcp.json):
 
   ${chalk.dim('{')}
-    ${chalk.cyan('"byterover"')}: {
-      ${chalk.cyan('"command"')}: "byterover",
+    ${chalk.cyan('"btr"')}: {
+      ${chalk.cyan('"command"')}: "btr",
       ${chalk.cyan('"args"')}: ["serve"]
     }
   ${chalk.dim('}')}
@@ -78,10 +78,10 @@ ${chalk.bold('Available MCP Tools:')}
 
 Examples:
   ${chalk.dim('# Start the MCP server')}
-  $ byterover serve
+  $ btr serve
 
   ${chalk.dim('# Start with verbose logging')}
-  $ byterover serve --verbose
+  $ btr serve --verbose
 `)
     .action(serveHandler);
 

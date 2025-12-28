@@ -1,6 +1,6 @@
 # Advanced Query Patterns
 
-This document covers advanced techniques for querying the Byterover context tree.
+This document covers advanced techniques for querying the BTR context tree.
 
 ## Query Syntax
 
@@ -10,13 +10,13 @@ The simplest queries use natural language:
 
 ```bash
 # Find authentication-related contexts
-byterover query "how do we authenticate users"
+btr query "how do we authenticate users"
 
 # Find database patterns
-byterover query "database connection pooling settings"
+btr query "database connection pooling settings"
 
 # Find error handling approaches
-byterover query "API error response format"
+btr query "API error response format"
 ```
 
 ### Domain-Scoped Queries
@@ -25,13 +25,13 @@ Narrow your search to a specific domain for more relevant results:
 
 ```bash
 # Search only in the auth domain
-byterover query "token refresh" --domain auth
+btr query "token refresh" --domain auth
 
 # Search only in the database domain
-byterover query "query optimization" --domain database
+btr query "query optimization" --domain database
 
 # Search only in testing domain
-byterover query "mocking external services" --domain testing
+btr query "mocking external services" --domain testing
 ```
 
 ### Tag-Based Queries
@@ -40,13 +40,13 @@ Include technology or concept tags to refine results:
 
 ```bash
 # Find TypeScript-specific patterns
-byterover query "type definitions for API responses" --tags typescript
+btr query "type definitions for API responses" --tags typescript
 
 # Find security-related content
-byterover query "input validation" --tags security,validation
+btr query "input validation" --tags security,validation
 
 # Find React hooks patterns
-byterover query "custom hooks" --tags react,hooks
+btr query "custom hooks" --tags react,hooks
 ```
 
 ## Query Strategies
@@ -57,10 +57,10 @@ Start with a broad query, then narrow down:
 
 ```bash
 # Step 1: Broad search
-byterover query "authentication"
+btr query "authentication"
 
 # Step 2: Narrow based on results
-byterover query "JWT token validation middleware" --domain auth
+btr query "JWT token validation middleware" --domain auth
 ```
 
 ### Strategy 2: Concept-Based Search
@@ -71,7 +71,7 @@ Search for concepts rather than specific implementations:
 # Instead of: "redis caching code"
 # Try: "how we cache frequently accessed data"
 
-byterover query "caching strategy for user sessions"
+btr query "caching strategy for user sessions"
 ```
 
 ### Strategy 3: Problem-Based Search
@@ -82,7 +82,7 @@ Frame queries around the problem you're solving:
 # Instead of: "rate limiter"
 # Try: "preventing API abuse"
 
-byterover query "protecting endpoints from excessive requests"
+btr query "protecting endpoints from excessive requests"
 ```
 
 ## Output Formats
@@ -90,7 +90,7 @@ byterover query "protecting endpoints from excessive requests"
 ### Default Output (Summary)
 
 ```bash
-byterover query "authentication flow"
+btr query "authentication flow"
 ```
 
 Output:
@@ -113,7 +113,7 @@ Found 3 relevant contexts:
 ### JSON Output
 
 ```bash
-byterover query "authentication flow" --format json
+btr query "authentication flow" --format json
 ```
 
 Useful for programmatic processing of results.
@@ -121,7 +121,7 @@ Useful for programmatic processing of results.
 ### Verbose Output
 
 ```bash
-byterover query "authentication flow" --verbose
+btr query "authentication flow" --verbose
 ```
 
 Includes full content of each matching context.
@@ -133,7 +133,7 @@ Includes full content of each matching context.
 Search within query results:
 
 ```bash
-byterover query "middleware patterns" --format json | jq '.results[].content' | grep -i "express"
+btr query "middleware patterns" --format json | jq '.results[].content' | grep -i "express"
 ```
 
 ### Export Results
@@ -141,7 +141,7 @@ byterover query "middleware patterns" --format json | jq '.results[].content' | 
 Save query results for later reference:
 
 ```bash
-byterover query "all security patterns" --domain security --format json > security-patterns.json
+btr query "all security patterns" --domain security --format json > security-patterns.json
 ```
 
 ## Query Best Practices
@@ -174,7 +174,7 @@ byterover query "all security patterns" --domain security --format json > securi
 1. Try broader search terms
 2. Check spelling of technical terms
 3. Try alternative terminology (e.g., "auth" vs "authentication")
-4. List available domains: `byterover list`
+4. List available domains: `btr list`
 
 ### Too Many Results
 

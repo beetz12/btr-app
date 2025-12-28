@@ -1,11 +1,11 @@
 {
-  "name": "byterover",
+  "name": "btr-cli",
   "version": "1.0.0",
   "description": "Context Intelligence for AI-Assisted Development",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
-    "byterover": "dist/cli/index.js"
+    "btr": "dist/cli/index.js"
   },
   "scripts": {
     "build": "tsc",
@@ -15,6 +15,7 @@
     "test:run": "vitest run",
     "lint": "eslint src --ext .ts",
     "clean": "rm -rf dist",
+    "prepare": "npm run build",
     "prepublishOnly": "npm run build"
   },
   "keywords": [
@@ -22,10 +23,19 @@
     "context",
     "claude",
     "mcp",
-    "developer-tools"
+    "developer-tools",
+    "byterover"
   ],
-  "author": "",
+  "author": "beetz12",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/beetz12/btr-cli.git"
+  },
+  "homepage": "https://github.com/beetz12/btr-cli#readme",
+  "bugs": {
+    "url": "https://github.com/beetz12/btr-cli/issues"
+  },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.32.1",
     "@modelcontextprotocol/sdk": "^1.0.0",

@@ -1,5 +1,5 @@
 /**
- * Byterover CLI - Init Command
+ * BTR CLI - Init Command
  * Initializes the context tree storage directory.
  */
 
@@ -10,9 +10,9 @@ import { homedir } from 'node:os';
 import chalk from 'chalk';
 import { success, info, warn, handleError } from './utils.js';
 
-const BYTEROVER_DIR = join(homedir(), '.byterover');
-const TREE_DIR = join(BYTEROVER_DIR, 'tree');
-const CONFIG_FILE = join(BYTEROVER_DIR, 'config.json');
+const BTR_DIR = join(homedir(), '.btr');
+const TREE_DIR = join(BTR_DIR, 'tree');
+const CONFIG_FILE = join(BTR_DIR, 'config.json');
 
 interface InitOptions {
   force?: boolean;
@@ -51,17 +51,17 @@ async function createDefaultConfig(): Promise<void> {
  */
 async function initHandler(options: InitOptions): Promise<void> {
   try {
-    const exists = await directoryExists(BYTEROVER_DIR);
+    const exists = await directoryExists(BTR_DIR);
 
     if (exists && !options.force) {
-      warn('Byterover is already initialized.');
+      warn('BTR is already initialized.');
       info(`Storage path: ${chalk.cyan(TREE_DIR)}`);
       info('Use --force to reinitialize (this will not delete existing data).');
       return;
     }
 
     if (exists && options.force) {
-      info('Reinitializing Byterover...');
+      info('Reinitializing BTR...');
     }
 
     // Create directories
@@ -75,20 +75,20 @@ async function initHandler(options: InitOptions): Promise<void> {
     }
 
     console.log();
-    success('Byterover initialized successfully!');
+    success('BTR initialized successfully!');
     console.log();
     console.log(chalk.dim('  Storage path:'), chalk.cyan(TREE_DIR));
     console.log(chalk.dim('  Config path: '), chalk.cyan(CONFIG_FILE));
     console.log();
     console.log(chalk.bold('Next steps:'));
     console.log(`  ${chalk.dim('1.')} Add your first context:`);
-    console.log(`     ${chalk.cyan('byterover curate auth jwt-flow --content "Your JWT implementation details..."')}`);
+    console.log(`     ${chalk.cyan('btr curate auth jwt-flow --content "Your JWT implementation details..."')}`);
     console.log();
     console.log(`  ${chalk.dim('2.')} Or pipe content from a file:`);
-    console.log(`     ${chalk.cyan('cat README.md | byterover curate docs readme')}`);
+    console.log(`     ${chalk.cyan('cat README.md | btr curate docs readme')}`);
     console.log();
     console.log(`  ${chalk.dim('3.')} Search your contexts:`);
-    console.log(`     ${chalk.cyan('byterover query "authentication"')}`);
+    console.log(`     ${chalk.cyan('btr query "authentication"')}`);
     console.log();
   } catch (err) {
     handleError(err);
@@ -100,7 +100,7 @@ async function initHandler(options: InitOptions): Promise<void> {
  */
 export function createInitCommand(): Command {
   const command = new Command('init')
-    .description('Initialize the Byterover context tree')
+    .description('Initialize the BTR context tree')
     .option('-f, --force', 'Reinitialize even if already exists')
     .action(initHandler);
 

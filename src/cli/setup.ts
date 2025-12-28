@@ -1,6 +1,6 @@
 /**
- * Byterover CLI - Setup Command
- * Auto-configures Byterover integrations for Cursor and Claude Code.
+ * BTR CLI - Setup Command
+ * Auto-configures BTR integrations for Cursor and Claude Code.
  */
 
 import { Command } from 'commander';
@@ -149,8 +149,8 @@ function detectClaude(): { installed: boolean; configPath: string } {
 /**
  * The MCP server configuration to add.
  */
-const BYTEROVER_MCP_CONFIG: McpServerConfig = {
-  command: 'byterover',
+const BTR_MCP_CONFIG: McpServerConfig = {
+  command: 'btr',
   args: ['serve'],
 };
 
@@ -182,12 +182,12 @@ function writeMcpConfig(configPath: string, config: McpConfig): void {
 }
 
 /**
- * Adds Byterover MCP server to a config.
+ * Adds BTR MCP server to a config.
  */
-function addByteroverToConfig(config: McpConfig): { config: McpConfig; alreadyExists: boolean } {
+function addBtrToConfig(config: McpConfig): { config: McpConfig; alreadyExists: boolean } {
   const mcpServers = config.mcpServers || {};
 
-  if (mcpServers.byterover) {
+  if (mcpServers.btr) {
     return { config, alreadyExists: true };
   }
 
@@ -196,7 +196,7 @@ function addByteroverToConfig(config: McpConfig): { config: McpConfig; alreadyEx
       ...config,
       mcpServers: {
         ...mcpServers,
-        byterover: BYTEROVER_MCP_CONFIG,
+        btr: BTR_MCP_CONFIG,
       },
     },
     alreadyExists: false,
@@ -213,13 +213,13 @@ function configureMcpClient(
 ): SetupResult {
   try {
     const existingConfig = readMcpConfig(configPath);
-    const { config: newConfig, alreadyExists } = addByteroverToConfig(existingConfig);
+    const { config: newConfig, alreadyExists } = addBtrToConfig(existingConfig);
 
     if (alreadyExists) {
       return {
         name,
         status: 'skipped',
-        message: 'Byterover already configured',
+        message: 'BTR already configured',
       };
     }
 
@@ -227,7 +227,7 @@ function configureMcpClient(
       return {
         name,
         status: 'success',
-        message: `Would add Byterover to ${configPath}`,
+        message: `Would add BTR to ${configPath}`,
       };
     }
 
@@ -235,7 +235,7 @@ function configureMcpClient(
     return {
       name,
       status: 'success',
-      message: `Added Byterover to ${configPath}`,
+      message: `Added BTR to ${configPath}`,
     };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -340,7 +340,7 @@ function printResult(result: SetupResult): void {
  */
 async function setupHandler(options: SetupOptions): Promise<void> {
   console.log();
-  console.log(chalk.bold.cyan('Byterover Setup'));
+  console.log(chalk.bold.cyan('BTR Setup'));
   console.log(chalk.dim('Auto-configuring integrations...'));
   console.log();
 
@@ -451,7 +451,7 @@ async function setupHandler(options: SetupOptions): Promise<void> {
     console.log();
     console.log(chalk.bold('Next steps:'));
     console.log(`  ${chalk.dim('1.')} Restart Cursor and/or Claude Desktop to apply changes`);
-    console.log(`  ${chalk.dim('2.')} Use the Byterover MCP tools in your AI assistant`);
+    console.log(`  ${chalk.dim('2.')} Use the BTR MCP tools in your AI assistant`);
     console.log();
   }
 }
@@ -465,7 +465,7 @@ async function setupHandler(options: SetupOptions): Promise<void> {
  */
 export function createSetupCommand(): Command {
   const command = new Command('setup')
-    .description('Auto-configure Byterover integrations')
+    .description('Auto-configure BTR integrations')
     .option('--auto', 'Run non-interactively (no prompts)')
     .option('--dry-run', 'Preview changes without applying them')
     .option('--no-cursor', 'Skip Cursor configuration')
@@ -475,19 +475,19 @@ export function createSetupCommand(): Command {
 ${chalk.bold('Examples:')}
 
   ${chalk.dim('# Interactive setup')}
-  $ byterover setup
+  $ btr setup
 
   ${chalk.dim('# Non-interactive setup')}
-  $ byterover setup --auto
+  $ btr setup --auto
 
   ${chalk.dim('# Preview changes only')}
-  $ byterover setup --dry-run
+  $ btr setup --dry-run
 
   ${chalk.dim('# Configure only Cursor')}
-  $ byterover setup --no-claude --no-skills
+  $ btr setup --no-claude --no-skills
 
   ${chalk.dim('# Configure only Claude Desktop')}
-  $ byterover setup --no-cursor --no-skills
+  $ btr setup --no-cursor --no-skills
 
 ${chalk.bold('Configuration Paths:')}
 
@@ -500,8 +500,8 @@ ${chalk.bold('MCP Configuration Added:')}
 
   ${chalk.dim('{')}
     ${chalk.cyan('"mcpServers"')}: {
-      ${chalk.cyan('"byterover"')}: {
-        ${chalk.cyan('"command"')}: "byterover",
+      ${chalk.cyan('"btr"')}: {
+        ${chalk.cyan('"command"')}: "btr",
         ${chalk.cyan('"args"')}: ["serve"]
       }
     }

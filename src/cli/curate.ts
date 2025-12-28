@@ -1,5 +1,5 @@
 /**
- * Byterover CLI - Curate Command
+ * BTR CLI - Curate Command
  * Adds or updates context in the context tree.
  */
 
@@ -136,19 +136,19 @@ export function createCurateCommand(): Command {
     .addHelpText('after', `
 Examples:
   ${chalk.dim('# Add context with inline content')}
-  $ byterover curate auth jwt-flow --content "JWT validation using middleware..."
+  $ btr curate auth jwt-flow --content "JWT validation using middleware..."
 
   ${chalk.dim('# Add context with tags')}
-  $ byterover curate api rate-limiting --content "..." --tags "security,performance"
+  $ btr curate api rate-limiting --content "..." --tags "security,performance"
 
   ${chalk.dim('# Add context from file')}
-  $ byterover curate docs readme --file README.md
+  $ btr curate docs readme --file README.md
 
   ${chalk.dim('# Pipe content from stdin')}
-  $ cat implementation.md | byterover curate database migrations
+  $ cat implementation.md | btr curate database migrations
 
   ${chalk.dim('# Add context with language')}
-  $ byterover curate auth oauth --file oauth.ts --language typescript
+  $ btr curate auth oauth --file oauth.ts --language typescript
 `)
     .action(curateHandler);
 

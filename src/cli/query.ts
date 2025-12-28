@@ -1,5 +1,5 @@
 /**
- * Byterover CLI - Query Command
+ * BTR CLI - Query Command
  * Searches the context tree with natural language queries.
  */
 
@@ -33,7 +33,7 @@ function formatSearchResults(results: SearchResult[], query: string, durationMs:
   if (results.length === 0) {
     warn('No results found.');
     console.log();
-    info('Try a different query or check available contexts with: byterover list');
+    info('Try a different query or check available contexts with: btr list');
     return;
   }
 
@@ -160,16 +160,16 @@ export function createQueryCommand(): Command {
     .addHelpText('after', `
 Examples:
   ${chalk.dim('# Basic search')}
-  $ byterover query "authentication flow"
+  $ btr query "authentication flow"
 
   ${chalk.dim('# Search within a domain')}
-  $ byterover query "token validation" --domain auth
+  $ btr query "token validation" --domain auth
 
   ${chalk.dim('# Get more results')}
-  $ byterover query "database" --limit 10
+  $ btr query "database" --limit 10
 
   ${chalk.dim('# Output as JSON for scripting')}
-  $ byterover query "api rate limiting" --json
+  $ btr query "api rate limiting" --json
 `)
     .action(queryHandler);
 

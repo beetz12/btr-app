@@ -1,7 +1,7 @@
 /**
- * Byterover Storage Layer
+ * BTR Storage Layer
  * Provides JSON file-based persistence for context nodes.
- * Storage path: ~/.byterover/tree/
+ * Storage path: ~/.btr/tree/
  * File structure: domain/topic.json
  */
 
@@ -12,7 +12,7 @@ import type { ContextNode, StorageAdapter } from './types.js';
 import { StorageError } from './errors.js';
 
 /** Default storage base path */
-const DEFAULT_STORAGE_PATH = join(homedir(), '.byterover', 'tree');
+const DEFAULT_STORAGE_PATH = join(homedir(), '.btr', 'tree');
 
 /**
  * JSON file-based storage adapter for context nodes.
@@ -24,7 +24,7 @@ export class JsonStorage implements StorageAdapter {
 
   /**
    * Creates a new JsonStorage instance.
-   * @param basePath - Base path for storage (defaults to ~/.byterover/tree/)
+   * @param basePath - Base path for storage (defaults to ~/.btr/tree/)
    */
   constructor(basePath: string = DEFAULT_STORAGE_PATH) {
     this.basePath = basePath;
