@@ -1,6 +1,6 @@
 /**
  * BTR CLI - Serve Command
- * Starts the MCP server for Cursor integration.
+ * Starts the MCP server for Claude Code, Cursor, and other MCP-compatible clients.
  */
 
 import { Command } from 'commander';
@@ -53,19 +53,39 @@ async function serveHandler(options: ServeOptions): Promise<void> {
  */
 export function createServeCommand(): Command {
   const command = new Command('serve')
-    .description('Start the MCP server for Cursor integration')
+    .description('Start the MCP server for Claude Code, Cursor, and other MCP clients')
     .option('-v, --verbose', 'Enable verbose logging')
     .addHelpText('after', `
-The MCP server provides integration with Cursor and other MCP-compatible clients.
+The MCP server provides integration with Claude Code, Cursor, and other MCP-compatible clients.
 
-${chalk.bold('Configuration for Cursor:')}
+${chalk.bold('Quick Setup:')}
 
-Add the following to your Cursor settings (mcp.json):
+  ${chalk.dim('# Run btr setup to auto-configure all detected clients')}
+  $ btr setup
+
+${chalk.bold('Configuration for Claude Code (~/.claude.json):')}
 
   ${chalk.dim('{')}
-    ${chalk.cyan('"btr"')}: {
-      ${chalk.cyan('"command"')}: "btr",
-      ${chalk.cyan('"args"')}: ["serve"]
+    ${chalk.cyan('"mcpServers"')}: {
+      ${chalk.cyan('"btr"')}: {
+        ${chalk.cyan('"type"')}: "stdio",
+        ${chalk.cyan('"command"')}: "btr",
+        ${chalk.cyan('"args"')}: ["serve"]
+      }
+    }
+  ${chalk.dim('}')}
+
+  ${chalk.dim('# Or use the Claude CLI:')}
+  $ claude mcp add --transport stdio btr -- btr serve
+
+${chalk.bold('Configuration for Cursor (~/.cursor/mcp.json):')}
+
+  ${chalk.dim('{')}
+    ${chalk.cyan('"mcpServers"')}: {
+      ${chalk.cyan('"btr"')}: {
+        ${chalk.cyan('"command"')}: "btr",
+        ${chalk.cyan('"args"')}: ["serve"]
+      }
     }
   ${chalk.dim('}')}
 
@@ -76,7 +96,8 @@ ${chalk.bold('Available MCP Tools:')}
   ${chalk.cyan('get_context')}       - Get a specific context
   ${chalk.cyan('list_contexts')}     - List domains and topics
 
-Examples:
+${chalk.bold('Examples:')}
+
   ${chalk.dim('# Start the MCP server')}
   $ btr serve
 

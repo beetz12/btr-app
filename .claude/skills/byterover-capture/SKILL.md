@@ -1,6 +1,11 @@
 ---
 name: byterover-capture
-description: Capture code snippets, patterns, and context from the current conversation and store them in the BTR context tree. Use when the user says "save this", "remember this pattern", "capture this context", or wants to preserve knowledge for later reuse.
+description: |
+  Capture code snippets, patterns, and context from the current conversation and store them in the BTR context tree.
+
+  PROACTIVE TRIGGER: Automatically suggest saving when the user confirms something works ("That works!", "Perfect!", "It's working now", "Thanks, that fixed it!"), after fixing a bug, making an architecture decision, establishing a pattern, or solving a complex problem.
+
+  Also use when the user explicitly says "save this", "remember this pattern", or "capture this context".
 allowed-tools: Read, Write, Bash
 ---
 

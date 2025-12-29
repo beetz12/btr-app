@@ -31,6 +31,7 @@ interface SetupOptions {
   dryRun?: boolean;
   noCursor?: boolean;
   noClaude?: boolean;
+  noClaudeDesktop?: boolean;
   noSkills?: boolean;
 }
 
@@ -40,6 +41,7 @@ interface McpConfig {
 }
 
 interface McpServerConfig {
+  type?: string;
   command: string;
   args: string[];
   [key: string]: unknown;
@@ -64,10 +66,18 @@ function getCursorConfigPath(): string {
 }
 
 /**
+ * Gets the Claude Code configuration path.
+ * Claude Code uses ~/.claude.json on all platforms.
+ */
+function getClaudeCodeConfigPath(): string {
+  return join(homedir(), '.claude.json');
+}
+
+/**
  * Gets the Claude Desktop configuration path.
  * Platform-specific paths.
  */
-function getClaudeConfigPath(): string {
+function getClaudeDesktopConfigPath(): string {
   const currentPlatform = platform();
 
   switch (currentPlatform) {
@@ -133,10 +143,21 @@ function detectCursor(): { installed: boolean; configPath: string } {
 }
 
 /**
+ * Checks if Claude Code is installed by looking for ~/.claude.json or ~/.claude directory.
+ */
+function detectClaudeCode(): { installed: boolean; configPath: string } {
+  const configPath = getClaudeCodeConfigPath();
+  // Claude Code creates ~/.claude/ directory when installed
+  const claudeCodeDir = join(homedir(), '.claude');
+  const installed = exists(claudeCodeDir) || exists(configPath);
+  return { installed, configPath };
+}
+
+/**
  * Checks if Claude Desktop is installed by looking for config directory.
  */
-function detectClaude(): { installed: boolean; configPath: string } {
-  const configPath = getClaudeConfigPath();
+function detectClaudeDesktop(): { installed: boolean; configPath: string } {
+  const configPath = getClaudeDesktopConfigPath();
   const claudeDir = dirname(configPath);
   const installed = exists(claudeDir);
   return { installed, configPath };
@@ -147,9 +168,18 @@ function detectClaude(): { installed: boolean; configPath: string } {
 // ============================================================================
 
 /**
- * The MCP server configuration to add.
+ * The MCP server configuration to add for Cursor/Claude Desktop.
  */
 const BTR_MCP_CONFIG: McpServerConfig = {
+  command: 'btr',
+  args: ['serve'],
+};
+
+/**
+ * The MCP server configuration for Claude Code (requires type: "stdio").
+ */
+const BTR_MCP_CONFIG_CLAUDE_CODE: McpServerConfig = {
+  type: 'stdio',
   command: 'btr',
   args: ['serve'],
 };
@@ -184,19 +214,24 @@ function writeMcpConfig(configPath: string, config: McpConfig): void {
 /**
  * Adds BTR MCP server to a config.
  */
-function addBtrToConfig(config: McpConfig): { config: McpConfig; alreadyExists: boolean } {
+function addBtrToConfig(
+  config: McpConfig,
+  isClaudeCode: boolean = false
+): { config: McpConfig; alreadyExists: boolean } {
   const mcpServers = config.mcpServers || {};
 
   if (mcpServers.btr) {
     return { config, alreadyExists: true };
   }
 
+  const serverConfig = isClaudeCode ? BTR_MCP_CONFIG_CLAUDE_CODE : BTR_MCP_CONFIG;
+
   return {
     config: {
       ...config,
       mcpServers: {
         ...mcpServers,
-        btr: BTR_MCP_CONFIG,
+        btr: serverConfig,
       },
     },
     alreadyExists: false,
@@ -204,16 +239,17 @@ function addBtrToConfig(config: McpConfig): { config: McpConfig; alreadyExists: 
 }
 
 /**
- * Configures an MCP client (Cursor or Claude).
+ * Configures an MCP client (Cursor, Claude Code, or Claude Desktop).
  */
 function configureMcpClient(
   name: string,
   configPath: string,
-  dryRun: boolean
+  dryRun: boolean,
+  isClaudeCode: boolean = false
 ): SetupResult {
   try {
     const existingConfig = readMcpConfig(configPath);
-    const { config: newConfig, alreadyExists } = addBtrToConfig(existingConfig);
+    const { config: newConfig, alreadyExists } = addBtrToConfig(existingConfig, isClaudeCode);
 
     if (alreadyExists) {
       return {
@@ -353,12 +389,14 @@ async function setupHandler(options: SetupOptions): Promise<void> {
 
   // Detect installations
   const cursor = detectCursor();
-  const claude = detectClaude();
+  const claudeCode = detectClaudeCode();
+  const claudeDesktop = detectClaudeDesktop();
 
   // Show detection results
   console.log(chalk.bold('Detection:'));
-  console.log(`  Cursor:       ${cursor.installed ? chalk.green('Found') : chalk.dim('Not found')}`);
-  console.log(`  Claude Code:  ${claude.installed ? chalk.green('Found') : chalk.dim('Not found')}`);
+  console.log(`  Cursor:         ${cursor.installed ? chalk.green('Found') : chalk.dim('Not found')}`);
+  console.log(`  Claude Code:    ${claudeCode.installed ? chalk.green('Found') : chalk.dim('Not found')}`);
+  console.log(`  Claude Desktop: ${claudeDesktop.installed ? chalk.green('Found') : chalk.dim('Not found')}`);
   console.log();
 
   // Interactive confirmation (unless --auto)
@@ -367,7 +405,10 @@ async function setupHandler(options: SetupOptions): Promise<void> {
     if (cursor.installed && !options.noCursor) {
       actions.push('Configure Cursor MCP');
     }
-    if (claude.installed && !options.noClaude) {
+    if (claudeCode.installed && !options.noClaude) {
+      actions.push('Configure Claude Code MCP');
+    }
+    if (claudeDesktop.installed && !options.noClaudeDesktop) {
       actions.push('Configure Claude Desktop MCP');
     }
     if (!options.noSkills) {
@@ -407,10 +448,24 @@ async function setupHandler(options: SetupOptions): Promise<void> {
     }
   }
 
-  // Configure Claude Desktop
+  // Configure Claude Code
   if (!options.noClaude) {
-    if (claude.installed) {
-      const result = configureMcpClient('Claude Desktop', claude.configPath, options.dryRun || false);
+    if (claudeCode.installed) {
+      const result = configureMcpClient('Claude Code', claudeCode.configPath, options.dryRun || false, true);
+      results.push(result);
+    } else {
+      results.push({
+        name: 'Claude Code',
+        status: 'skipped',
+        message: 'Not installed',
+      });
+    }
+  }
+
+  // Configure Claude Desktop (for backward compatibility)
+  if (!options.noClaudeDesktop) {
+    if (claudeDesktop.installed) {
+      const result = configureMcpClient('Claude Desktop', claudeDesktop.configPath, options.dryRun || false);
       results.push(result);
     } else {
       results.push({
@@ -450,8 +505,11 @@ async function setupHandler(options: SetupOptions): Promise<void> {
   if (successCount > 0 && !options.dryRun) {
     console.log();
     console.log(chalk.bold('Next steps:'));
-    console.log(`  ${chalk.dim('1.')} Restart Cursor and/or Claude Desktop to apply changes`);
+    console.log(`  ${chalk.dim('1.')} Restart Cursor/Claude Code/Claude Desktop to apply changes`);
     console.log(`  ${chalk.dim('2.')} Use the BTR MCP tools in your AI assistant`);
+    console.log();
+    console.log(chalk.bold('Alternative - Manual Claude Code setup:'));
+    console.log(`  ${chalk.dim('$')} claude mcp add --transport stdio btr -- btr serve`);
     console.log();
   }
 }
@@ -465,16 +523,17 @@ async function setupHandler(options: SetupOptions): Promise<void> {
  */
 export function createSetupCommand(): Command {
   const command = new Command('setup')
-    .description('Auto-configure BTR integrations')
+    .description('Auto-configure BTR integrations for Cursor, Claude Code, and Claude Desktop')
     .option('--auto', 'Run non-interactively (no prompts)')
     .option('--dry-run', 'Preview changes without applying them')
     .option('--no-cursor', 'Skip Cursor configuration')
-    .option('--no-claude', 'Skip Claude Desktop configuration')
+    .option('--no-claude', 'Skip Claude Code configuration')
+    .option('--no-claude-desktop', 'Skip Claude Desktop configuration')
     .option('--no-skills', 'Skip Claude Code skills installation')
     .addHelpText('after', `
 ${chalk.bold('Examples:')}
 
-  ${chalk.dim('# Interactive setup')}
+  ${chalk.dim('# Interactive setup (configures all detected clients)')}
   $ btr setup
 
   ${chalk.dim('# Non-interactive setup')}
@@ -484,20 +543,23 @@ ${chalk.bold('Examples:')}
   $ btr setup --dry-run
 
   ${chalk.dim('# Configure only Cursor')}
-  $ btr setup --no-claude --no-skills
+  $ btr setup --no-claude --no-claude-desktop --no-skills
 
-  ${chalk.dim('# Configure only Claude Desktop')}
-  $ btr setup --no-cursor --no-skills
+  ${chalk.dim('# Configure only Claude Code')}
+  $ btr setup --no-cursor --no-claude-desktop --no-skills
 
 ${chalk.bold('Configuration Paths:')}
 
-  Cursor:         ${chalk.cyan('~/.cursor/mcp.json')}
-  Claude (macOS): ${chalk.cyan('~/Library/Application Support/Claude/claude_desktop_config.json')}
-  Claude (Linux): ${chalk.cyan('~/.config/Claude/claude_desktop_config.json')}
-  Claude (Win):   ${chalk.cyan('%APPDATA%\\Claude\\claude_desktop_config.json')}
+  Cursor:            ${chalk.cyan('~/.cursor/mcp.json')}
+  Claude Code:       ${chalk.cyan('~/.claude.json')}
+  Claude Desktop:
+    macOS:           ${chalk.cyan('~/Library/Application Support/Claude/claude_desktop_config.json')}
+    Linux:           ${chalk.cyan('~/.config/Claude/claude_desktop_config.json')}
+    Windows:         ${chalk.cyan('%APPDATA%\\Claude\\claude_desktop_config.json')}
 
 ${chalk.bold('MCP Configuration Added:')}
 
+  ${chalk.dim('For Cursor/Claude Desktop:')}
   ${chalk.dim('{')}
     ${chalk.cyan('"mcpServers"')}: {
       ${chalk.cyan('"btr"')}: {
@@ -506,6 +568,22 @@ ${chalk.bold('MCP Configuration Added:')}
       }
     }
   ${chalk.dim('}')}
+
+  ${chalk.dim('For Claude Code (~/.claude.json):')}
+  ${chalk.dim('{')}
+    ${chalk.cyan('"mcpServers"')}: {
+      ${chalk.cyan('"btr"')}: {
+        ${chalk.cyan('"type"')}: "stdio",
+        ${chalk.cyan('"command"')}: "btr",
+        ${chalk.cyan('"args"')}: ["serve"]
+      }
+    }
+  ${chalk.dim('}')}
+
+${chalk.bold('Manual Claude Code Setup:')}
+
+  ${chalk.dim('# Alternative: use Claude CLI to add the MCP server')}
+  $ claude mcp add --transport stdio btr -- btr serve
 `)
     .action(setupHandler);
 

@@ -371,7 +371,7 @@ export async function runInteractiveAgent(
     output: process.stdout,
   });
 
-  console.log('Byterover Interactive Agent');
+  console.log('BTR Interactive Agent');
   console.log('Type "help" for commands, "exit" to quit.\n');
 
   // Build conversation history for API
@@ -517,7 +517,7 @@ async function processWithAgent(
 
       // Output text response
       if (textResponse) {
-        console.log(`\nByterover: ${textResponse}\n`);
+        console.log(`\nBTR: ${textResponse}\n`);
 
         // Save to session
         await sessionManager.update(session.id, {
@@ -611,7 +611,7 @@ async function processWithFallback(
       }
     }
 
-    console.log(`\nByterover: ${response}\n`);
+    console.log(`\nBTR: ${response}\n`);
 
     // Save to session
     await sessionManager.update(session.id, {
@@ -770,7 +770,7 @@ async function runAgentFallback(
  */
 function printHelp(): void {
   console.log(`
-Byterover Interactive Commands:
+BTR Interactive Commands:
   help    - Show this help message
   clear   - Clear conversation history
   session - Show current session info

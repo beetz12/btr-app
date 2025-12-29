@@ -2,27 +2,45 @@
 
 **Context Intelligence for AI-Assisted Development**
 
-BTR is a context management system that helps developers maintain and retrieve project-specific knowledge when working with AI coding assistants like Claude Code and Cursor.
+> "I solved this exact problem three weeks ago. Now I'm solving it again from scratch."
 
-## Overview
+BTR eliminates context loss in AI-assisted development. Every pattern you establish, every architecture decision you make, every bug you fix--captured automatically and retrievable instantly across sessions, tools, and teammates.
 
-When working with AI assistants on complex codebases, you often need to repeatedly explain the same concepts, patterns, and decisions. BTR solves this by:
+---
 
-- **Capturing** code patterns, architecture decisions, and domain knowledge
-- **Organizing** context into a searchable hierarchical tree
-- **Retrieving** relevant context using natural language queries
-- **Integrating** with Claude Code skills and Cursor MCP
+## The Problem
+
+| Without BTR | With BTR |
+|-------------|----------|
+| Session 1: Spend 45 min solving JWT refresh flow | Session 1: Solve it, Claude asks "Save this?" |
+| Session 2: Can't remember the details, start over | Session 2: "How do we handle refresh?" - Instant answer |
+| Session 3: Ask Claude, get generic Stack Overflow advice | Session 3: New teammate gets YOUR battle-tested solution |
+| Week 2: Third developer reimplements it differently | Week 2: Consistent patterns across the entire team |
+
+## The Solution
+
+BTR provides:
+
+- **Automatic capture**: AI proactively suggests saving valuable patterns during natural workflow
+- **Instant retrieval**: Natural language search across all your accumulated knowledge
+- **Cross-tool access**: Same context available in Claude Code, Cursor, and terminal
+- **Zero friction**: 5 seconds to save, hours saved on every reuse
+
+---
 
 ## Features
 
-- Hierarchical context organization (domains and topics)
-- Natural language search with relevance scoring
-- AI-powered terminal agent for intelligent context search
-- Usage tracking and ROI metrics
-- Claude Code skill integration with proactive capture
-- Cursor MCP server for seamless IDE integration
-- JSON file-based storage (no external dependencies)
-- Auto-setup for Cursor and Claude Desktop
+- **Hierarchical Context Organization** - Organize knowledge into domains (auth, api, database) and topics for intuitive navigation
+- **Natural Language Search** - Query your context tree using plain English with relevance scoring
+- **AI-Powered Terminal Agent** - Interactive agent that searches your contexts and synthesizes answers
+- **Usage Analytics & ROI Metrics** - Track retrievals and see quantified time savings
+- **Proactive Capture via Claude Code Skills** - AI suggests saving patterns without interrupting your flow
+- **Cross-Platform MCP Integration** - Works seamlessly with Cursor and Claude Desktop
+- **File-Based Storage** - Simple JSON files in `~/.btr/tree/`--no database dependencies, fully portable
+- **Auto-Setup** - One command configures all your tools
+- **Easy Reset** - Start fresh anytime with `btr reset`
+
+---
 
 ## Installation
 
@@ -35,10 +53,7 @@ When working with AI assistants on complex codebases, you often need to repeated
 ### Install from GitHub
 
 ```bash
-# Install globally from GitHub
 npm install -g github:beetz12/btr-cli
-
-# The prepare script automatically builds the CLI
 ```
 
 ### Install from Source
@@ -55,8 +70,9 @@ npm link  # Makes 'btr' available globally
 
 ```bash
 btr --version
-# Output: 1.0.0
 ```
+
+---
 
 ## Quick Start
 
@@ -66,60 +82,512 @@ btr --version
 btr init
 ```
 
-This creates the context storage directory at `~/.btr/tree/`.
+Creates the context storage directory at `~/.btr/tree/`.
 
 ### 2. Add Your First Context
 
+**Option A: Simple one-liner (recommended for Quick Start)**
 ```bash
-btr curate auth jwt-validation \
-  --content "# JWT Validation\n\nOur JWT tokens use RS256 signing..." \
-  --tags security,authentication,jwt
+btr curate api error-handling --content "Return {success, data, error} format. Codes: INVALID_INPUT, NOT_FOUND, UNAUTHORIZED, FORBIDDEN." --tags api,patterns
+```
+
+**Option B: Multi-line content via file (recommended for detailed patterns)**
+```bash
+# Step 1: Create a markdown file with your pattern
+cat > /tmp/error-handling.md << 'ENDOFFILE'
+# API Error Handling Pattern
+
+## Standard Error Response
+All API errors return consistent JSON structure:
+- success: false
+- error.code: Machine-readable (INVALID_INPUT, NOT_FOUND)
+- error.message: Human-readable explanation
+
+## HTTP Status Codes
+- 400: INVALID_INPUT, VALIDATION_ERROR
+- 401: UNAUTHORIZED, TOKEN_EXPIRED
+- 403: FORBIDDEN
+- 404: NOT_FOUND
+- 500: INTERNAL_ERROR
+ENDOFFILE
+
+# Step 2: Pipe the file to btr curate
+cat /tmp/error-handling.md | btr curate api error-handling --tags api,typescript
+```
+
+**Option C: Pipe content directly**
+```bash
+echo "Use {success, data, error} response format with standard HTTP codes" | btr curate api error-handling --tags api
 ```
 
 ### 3. Search Your Contexts
 
 ```bash
-btr query "JWT authentication"
+btr query "rate limiting for API endpoints"
 ```
 
-### 4. View Your Context Tree
+### 4. Browse the Context Tree
 
 ```bash
 btr list
-btr list auth  # List topics in 'auth' domain
+btr list api  # List topics in 'api' domain
 ```
 
-### 5. Use the AI Agent (requires ANTHROPIC_API_KEY)
+### 5. Use the AI Agent
 
 ```bash
 export ANTHROPIC_API_KEY="your-api-key"
 
 # Single query
-btr agent "How did we implement JWT validation?"
+btr agent "How should I implement rate limiting for a new endpoint?"
 
 # Interactive mode
 btr agent --interactive
 ```
 
-### 6. Auto-Configure IDE Integrations
+### 6. Configure IDE Integrations
 
 ```bash
 btr setup --auto
 ```
 
-This automatically configures:
-- Cursor MCP server (`~/.cursor/mcp.json`)
-- Claude Desktop MCP server
-- Claude Code Skills (`.claude/skills/`)
+---
+
+## Testing BTR
+
+### Quick Test (2 minutes)
+
+Verify BTR works - run each command one at a time:
+
+```bash
+# 1. Initialize BTR
+btr init
+```
+
+```bash
+# 2. Save a simple pattern (copy this entire line)
+btr curate config env-validation --content "Validate env vars with Zod at startup. Fail fast if missing." --tags typescript,zod
+```
+
+```bash
+# 3. Verify it saved
+btr list
+```
+
+```bash
+# 4. View the content
+btr get config env-validation
+```
+
+```bash
+# 5. Search for it
+btr query "environment configuration"
+```
+
+```bash
+# 6. Check statistics
+btr stats
+```
+
+### Test with AI Agent (requires API key)
+
+```bash
+export ANTHROPIC_API_KEY="your-key"
+btr agent "How should I handle environment configuration?"
+```
+
+The agent will retrieve your saved context and provide a contextual answer.
+
+### Test Proactive Capture (requires Claude Code)
+
+**First, ensure skills are installed:**
+```bash
+btr setup --auto
+```
+
+**Then test the proactive trigger:**
+
+1. Start a NEW Claude Code session (skills load at session start)
+2. Ask Claude to help with something non-trivial (e.g., "Help me add input validation to this form")
+3. After Claude helps and you confirm it works, say: **"Perfect, that works!"**
+4. Claude should recognize the trigger phrase and ask: "Should I save this to BTR?"
+5. Say "Yes" and verify with `btr list`
+
+**Trigger phrases that activate proactive capture:**
+- "That works!", "Perfect!", "It's working now"
+- "Thanks, that fixed it!"
+- Any confirmation after solving a bug or establishing a pattern
+
+---
+
+## Proactive Context Capture
+
+**This is BTR's killer feature.** Instead of requiring you to remember to document patterns, Claude Code proactively suggests saving valuable context during your natural workflow.
+
+### How It Works
+
+BTR includes Claude Code Skills that monitor your development session. When Claude detects you've solved something worth preserving, it offers to capture it--no context switching required.
+
+### Trigger Conditions
+
+Claude will ask "Should I save this to BTR?" after:
+
+- User confirms code works ("That works!", "Perfect!", "Great!")
+- Bug is successfully fixed
+- Architecture decision is finalized
+- New pattern is established
+- Complex problem is solved
+- Workaround for a tricky issue is found
+
+### Example Dialogue
+
+```
+You: "That fixed the authentication issue, thanks!"
+
+Claude: "Great! The JWT refresh token rotation pattern we implemented could be
+valuable for future auth work. Should I save this to BTR?
+
+I'd capture:
+- Domain: auth
+- Topic: jwt-refresh-rotation
+- Key details: Rotation logic, concurrent request handling, token invalidation
+
+Would you like me to save this?"
+
+You: "Yes"
+
+Claude: "Saved to BTR: auth/jwt-refresh-rotation
+        Tags: jwt, security, tokens, rotation
+
+        This pattern is now available in all future sessions and to your teammates."
+```
+
+### Periodic Check-In
+
+Every 10-15 messages during active development, Claude considers:
+
+- Have we established patterns worth preserving?
+- Did we make decisions that should be documented?
+- Is there context that would help future sessions?
+
+This ensures valuable knowledge doesn't slip away even when you're deep in implementation.
+
+---
+
+## Example Patterns
+
+BTR works with any pattern you establish. Here are examples from simple to complex:
+
+### Tier 1: Simple Patterns (One-Liner Copy-Paste)
+
+**Environment Validation** - Works in any Node.js project:
+```bash
+btr curate config env-validation --content "Use Zod to validate env vars at startup. Fail fast if missing. Transform types (PORT string->number)." --tags typescript,zod,configuration
+```
+
+**API Response Format** - Standardize all API responses:
+```bash
+btr curate api response-format --content "All endpoints return {success, data, error}. Codes: INVALID_INPUT, NOT_FOUND, UNAUTHORIZED, FORBIDDEN." --tags api,typescript,patterns
+```
+
+**Custom Error Classes** - Consistent error handling:
+```bash
+btr curate errors custom-classes --content "AppError base class with code, message, statusCode. Subclasses: ValidationError, NotFoundError, UnauthorizedError." --tags typescript,errors
+```
+
+### Tier 1b: Detailed Patterns (From Example Files)
+
+For comprehensive patterns with full code examples, use the files in `examples/`:
+
+```bash
+# Import a complete pattern from the examples directory
+cat examples/env-validation-context.md | btr curate config env-validation-full --tags typescript,zod
+
+# Or import the API response pattern
+cat examples/api-response-context.md | btr curate api response-format-full --tags api,typescript
+```
+
+### Tier 2: Framework Patterns (Proactive Capture)
+
+These patterns are typically captured automatically when Claude Code detects you've solved a significant problem:
+
+**Next-Auth v5 Setup** - After successfully configuring authentication:
+```
+You: "That fixed the auth issue!"
+Claude: "Should I save this Next-Auth v5 pattern to BTR? I'd capture the
+         edge-compatible split config (auth.config.ts + auth.ts)."
+```
+
+**Turborepo Monorepo** - After converting to a monorepo:
+```
+You: "The builds are so much faster now!"
+Claude: "Should I save this Turborepo setup to BTR? I'd capture the
+         workspace config and Just-in-Time package pattern."
+```
+
+**Tailwind Design System** - After setting up custom theming:
+```
+You: "This looks great with our brand colors!"
+Claude: "Should I save this design system to BTR? I'd capture the
+         @theme configuration and component patterns."
+```
+
+### Tier 3: Complex Patterns
+
+See `examples/` directory for comprehensive patterns:
+- `rate-limiting-context.md` - Redis-based distributed rate limiting
+- `nextauth-setup-context.md` - Full Next-Auth v5 + Prisma setup
+- `turborepo-setup-context.md` - Complete monorepo configuration
+- `tailwind-design-context.md` - Full design system with dark mode
+
+---
+
+## Real-World Workflow Example
+
+### Session 1: Solving a Problem
+
+You're implementing rate limiting with Claude Code:
+
+```
+You: "I need Redis-based rate limiting for our API endpoints with different
+     limits for authenticated vs anonymous users."
+
+Claude: [implements comprehensive solution with atomic INCR operations,
+        fail-open error handling, standard headers]
+
+You: "Perfect, that works great!"
+
+Claude: "The rate limiting pattern we just implemented has several reusable
+        aspects. Should I save this to BTR under api/rate-limiting?
+
+        I'd capture:
+        - Redis atomic operations for distributed limiting
+        - Fail-open error handling strategy
+        - Standard rate limit headers
+        - User ID vs IP-based identification logic
+
+        This ensures consistency when we add limiting to other endpoints."
+
+You: "Yes, save it"
+
+Claude: "Saved to api/rate-limiting with tags: redis, middleware, distributed"
+```
+
+### Session 2: Verifying What Was Saved
+
+```bash
+$ btr list
+
+BTR Context Tree
+================
+api (2 topics)
+  |-- rate-limiting
+  +-- error-handling
+auth (1 topic)
+  +-- jwt-refresh
+
+$ btr agent "What rate limiting patterns do we have?"
+
+Based on your context tree (api/rate-limiting):
+
+Your established rate limiting pattern uses:
+- Redis-based with atomic INCR operations
+- Supports authenticated (by user ID) and anonymous (by IP)
+- Fail-open error handling for Redis outages
+- Standard headers: X-RateLimit-Limit, X-RateLimit-Remaining, Retry-After
+
+Configuration tiers:
+- Public: 100 requests / 15 minutes
+- Authenticated: 1000 requests / 15 minutes
+- Registration: 5 attempts / hour (strict)
+```
+
+### Session 3: New Developer Reuses Pattern
+
+Marcus joins the team and needs rate limiting for user registration:
+
+```
+Marcus: "Add strict rate limiting to POST /api/auth/register -
+        5 attempts per hour to block bots"
+
+Claude: [Automatically queries BTR, finds api/rate-limiting pattern]
+
+Claude: "I'll add registration rate limiting using our established Redis-based
+        pattern. This ensures consistency with our other rate limiters.
+
+        Based on our existing implementation, I'll use:
+        - The same RateLimiter class
+        - IP-based identification (user not authenticated yet)
+        - Strict 5/hour limit as you specified
+        - Same standard headers for client handling"
+
+        [Implements using existing pattern - perfect consistency in 30 seconds]
+```
+
+**Time saved**: 2-3 hours of research and implementation
+**Consistency maintained**: 100% - same pattern, same approach, same headers
+
+---
+
+## IDE Integration
+
+BTR integrates with AI coding assistants through platform-appropriate mechanisms:
+
+### Claude Code (Skills + MCP)
+
+Claude Code gets the richest integration with **proactive Skills** that automatically suggest context capture, plus MCP tools for retrieval.
+
+**Automatic Setup:**
+```bash
+btr setup --auto
+```
+
+This installs:
+- 5 Skills to `.claude/skills/` (proactive capture, query, curate, list, stats)
+- MCP server configuration
+
+**Manual MCP Setup:**
+```bash
+# Using Claude Code CLI (recommended)
+claude mcp add --transport stdio btr -- btr serve
+
+# Verify installation
+claude mcp list
+```
+
+**Available Skills:**
+
+| Skill | Behavior |
+|-------|----------|
+| `byterover-capture` | Proactively asks to save patterns after confirmed implementations |
+| `byterover-query` | Search contexts using natural language |
+| `byterover-curate` | Add contexts with AI-powered metadata extraction |
+| `byterover-list` | Browse the context tree structure |
+| `byterover-stats` | View usage analytics and ROI metrics |
+
+### Cursor (MCP + Rules)
+
+Cursor uses MCP tools guided by `.cursorrules` for context-aware behavior:
+
+**Automatic Setup:**
+```bash
+btr setup --auto
+```
+
+**Manual Setup:**
+
+Add to `~/.cursor/mcp.json`:
+```json
+{
+  "mcpServers": {
+    "btr": {
+      "command": "btr",
+      "args": ["serve"]
+    }
+  }
+}
+```
+
+The setup also installs `.cursorrules` which guides Cursor to query BTR for relevant context.
+
+### Claude Desktop (MCP Only)
+
+For Claude Desktop, add to your config file:
+
+**macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
+**Linux:** `~/.config/Claude/claude_desktop_config.json`
+**Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
+
+```json
+{
+  "mcpServers": {
+    "btr": {
+      "command": "btr",
+      "args": ["serve"]
+    }
+  }
+}
+```
+
+**Note:** Claude Desktop doesn't support Skills, so proactive capture suggestions are not available. Use the CLI or Claude Code for the full experience.
+
+---
+
+## Architecture
+
+```
++-----------------------------------------------------------------------+
+|                         Developer Workflow                             |
++-----------------------------------------------------------------------+
+|                                                                        |
+|   +--------------+    +--------------+    +--------------+            |
+|   |  Claude Code |    |    Cursor    |    |   Terminal   |            |
+|   |   (Skills)   |    |    (MCP)     |    |    (CLI)     |            |
+|   +------+-------+    +------+-------+    +------+-------+            |
+|          |                   |                   |                     |
+|          |   Proactive       |     MCP           |     Direct          |
+|          |   Capture         |     Tools         |     Commands        |
+|          |                   |                   |                     |
+|          +---------+---------+-------------------+                     |
+|                    |                                                   |
+|                    v                                                   |
+|          +-------------------------------------+                       |
+|          |        BTR Context Tree             |                       |
+|          |        ~/.btr/tree/                 |                       |
+|          |                                     |                       |
+|          |   +--------+  +--------+  +------+  |                       |
+|          |   | auth/  |  |  api/  |  |  db/ |  |                       |
+|          |   | |-jwt  |  | |-rate |  | -pool|  |                       |
+|          |   | +-oauth|  | +-error|  +------+  |                       |
+|          |   +--------+  +--------+            |                       |
+|          +-------------------------------------+                       |
+|                                                                        |
++-----------------------------------------------------------------------+
+```
+
+**Key Design Decisions:**
+
+- **File-based storage**: Simple JSON files, no database dependencies, fully portable
+- **User-level storage**: `~/.btr/tree/` works across all projects on the machine
+- **Platform-native integration**: Skills for Claude Code (proactive), MCP for all others (reactive)
+- **AI-first search**: Natural language queries with relevance scoring, not just keyword matching
+
+### Integration Architecture: Why Multi-Method?
+
+BTR implements three integration strategies, each optimized for platform capabilities:
+
+**Claude Code (Skills + CLI)**
+- Skills provide proactive behavior via `.claude/skills/`
+- Skills specify trigger conditions (e.g., "after confirmed implementation, ask to save") that achieve agent-mediated capture
+- Skills internally execute CLI commands (`btr query`, `btr curate`)
+- This enables the AI to detect valuable context and offer to save it—without requiring user prompting
+
+**Cursor/Claude Desktop (MCP + CLI)**
+- MCP provides structured tool interface via stdio protocol
+- Tools include Zod schemas for type-safe validation
+- `.cursorrules` guides Cursor on when to query context
+- Falls back to bash execution of CLI commands
+
+**Terminal (CLI)**
+- Direct bash commands callable by any agent or user
+- Commands: `btr query`, `btr curate`, `btr list`, `btr get`, etc.
+- Universal access point—works with any AI assistant that can shell out
+
+**All methods share the same underlying context tree** (`~/.btr/tree/`), ensuring consistency regardless of access method.
+
+> **Note on ByteRover 3.0**: The production ByteRover 3.0 release (December 2024) optimized to a pure CLI approach where agents call bash commands directly (`brv query`, `brv curate`). Our implementation demonstrates the same capability—our CLI commands work identically—while also providing MCP integration for platforms that benefit from structured tool interfaces, and Skills for proactive capture behavior that pure bash alone cannot achieve. This multi-integration approach shows platform-appropriate optimization rather than one-size-fits-all.
+
+---
 
 ## CLI Reference
 
 ### `btr init`
 
-Initialize the context tree storage.
+Initialize the context tree storage. If already initialized, prompts for confirmation before reinitializing (which removes existing contexts).
 
 ```bash
-btr init [--force]
+btr init              # First-time or reinitialize with confirmation
+btr init --yes        # Skip confirmation (for scripts)
 ```
 
 ### `btr curate <domain> <topic>`
@@ -233,67 +701,59 @@ btr setup --auto       # Non-interactive
 btr setup --dry-run    # Preview changes
 ```
 
-## IDE Integration
+### `btr reset`
 
-### Cursor Integration
+Reset the context tree (remove all contexts). Useful for starting fresh.
 
-The MCP server integrates with Cursor for seamless context access.
-
-**Auto Setup:**
 ```bash
-btr setup --auto
+btr reset              # With confirmation prompt
+btr reset --yes        # Skip confirmation
+btr reset --stats      # Also reset usage statistics
+btr reset --all        # Reset everything (contexts, stats, config)
 ```
 
-**Manual Setup:**
+**Options:**
+- `-y, --yes` - Skip confirmation prompt
+- `-s, --stats` - Also reset usage statistics
+- `-a, --all` - Reset everything including configuration
 
-Add to `~/.cursor/mcp.json`:
-```json
-{
-  "mcpServers": {
-    "btr": {
-      "command": "btr",
-      "args": ["serve"]
-    }
-  }
-}
+---
+
+## Measuring Value
+
+BTR tracks usage to demonstrate concrete ROI:
+
+```bash
+$ btr stats
+
+BTR Statistics
+============================================
+Total Contexts:     12
+Total Domains:      4
+Total Retrievals:   47
+
+Estimated Time Saved: 11.75 hours
+============================================
+
+Top Retrieved Contexts:
+  1. api/rate-limiting      (12 retrievals)
+  2. api/error-handling     (9 retrievals)
+  3. auth/jwt-refresh       (7 retrievals)
+  4. database/transactions  (5 retrievals)
+
+Most Used Tags:
+  typescript    (8 contexts)
+  express       (6 contexts)
+  security      (4 contexts)
 ```
 
-### Claude Code Integration
+**How time saved is calculated:**
 
-BTR includes Claude Code skills for proactive context capture.
+- Each context retrieval saves approximately 15 minutes of searching documentation, Stack Overflow, or reimplementing from memory
+- 47 retrievals x 15 minutes = 11.75 hours saved
+- At $100/hour developer rate, that's **$1,175 in recovered productivity**
 
-**Available Skills:**
-
-| Skill | Purpose |
-|-------|---------|
-| `byterover-capture` | Proactive pattern capture after confirmed implementations |
-| `byterover-query` | Search contexts using natural language |
-| `byterover-curate` | Add contexts with AI-powered metadata extraction |
-| `byterover-list` | Browse the context tree |
-| `byterover-stats` | View usage analytics |
-
-**Proactive Capture:**
-
-When you confirm code is working ("That works!", "Perfect!"), Claude will automatically ask if you want to save the pattern to BTR.
-
-### Claude Desktop Integration
-
-Add to your Claude Desktop config:
-
-**macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
-**Linux:** `~/.config/Claude/claude_desktop_config.json`
-**Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
-
-```json
-{
-  "mcpServers": {
-    "btr": {
-      "command": "btr",
-      "args": ["serve"]
-    }
-  }
-}
-```
+---
 
 ## Storage
 
@@ -314,7 +774,15 @@ BTR stores contexts as JSON files in a hierarchical directory structure:
   config.json
 ```
 
-## Testing the Implementation
+This file-based approach means:
+- No database to install or maintain
+- Easy to backup, sync, or version control
+- Portable across machines
+- Human-readable for debugging
+
+---
+
+## Testing
 
 ### Run All Tests
 
@@ -348,52 +816,7 @@ btr agent "What patterns do we have?"
 btr serve  # Press Ctrl+C to stop
 ```
 
-### Expected Results
-
-1. **`btr init`**: Creates `~/.btr/tree/` directory
-2. **`btr curate`**: Displays success message with context ID
-3. **`btr query`**: Shows matching results with relevance scores
-4. **`btr list`**: Shows tree structure with domains and topics
-5. **`btr agent`**: Returns AI-generated response using context
-6. **`btr serve`**: Starts MCP server, logs "BTR MCP server started"
-7. **`btr setup`**: Configures IDE integrations and installs Skills
-
-## Architecture
-
-```
-btr-cli/
-├── src/
-│   ├── core/           # Context tree implementation
-│   │   ├── context-tree.ts   # Main ContextTree class
-│   │   ├── storage.ts        # JSON file storage adapter
-│   │   ├── types.ts          # TypeScript interfaces
-│   │   └── errors.ts         # Custom error classes
-│   ├── agent/          # AI agent with Anthropic SDK
-│   │   ├── byterover-agent.ts # Agent implementation
-│   │   └── sessions.ts        # Session persistence
-│   ├── mcp/            # MCP server and tools
-│   │   ├── server.ts         # MCP server (stdio transport)
-│   │   └── tools.ts          # Tool definitions
-│   └── cli/            # CLI commands
-│       ├── index.ts    # Main entry point
-│       ├── init.ts     # btr init
-│       ├── curate.ts   # btr curate
-│       ├── query.ts    # btr query
-│       ├── list.ts     # btr list
-│       ├── get.ts      # btr get
-│       ├── delete.ts   # btr delete
-│       ├── stats.ts    # btr stats
-│       ├── serve.ts    # btr serve
-│       ├── setup.ts    # btr setup
-│       └── agent.ts    # btr agent
-├── .claude/
-│   └── skills/         # Claude Code skills (5 files)
-├── .cursorrules        # Cursor integration protocol
-├── tests/              # 122 passing tests
-├── docs/
-│   └── INTEGRATION_GUIDE.md
-└── package.json
-```
+---
 
 ## Development
 
@@ -416,9 +839,51 @@ npm run test:run   # Single run
 npm run lint
 ```
 
+### Project Structure
+
+```
+btr-cli/
+|-- src/
+|   |-- core/           # Context tree implementation
+|   |   |-- context-tree.ts   # Main ContextTree class
+|   |   |-- storage.ts        # JSON file storage adapter
+|   |   |-- types.ts          # TypeScript interfaces
+|   |   +-- errors.ts         # Custom error classes
+|   |-- agent/          # AI agent with Anthropic SDK
+|   |   |-- byterover-agent.ts # Agent implementation
+|   |   +-- sessions.ts        # Session persistence
+|   |-- mcp/            # MCP server and tools
+|   |   |-- server.ts         # MCP server (stdio transport)
+|   |   +-- tools.ts          # Tool definitions
+|   +-- cli/            # CLI commands
+|       |-- index.ts    # Main entry point
+|       |-- init.ts     # btr init
+|       |-- curate.ts   # btr curate
+|       |-- query.ts    # btr query
+|       |-- list.ts     # btr list
+|       |-- get.ts      # btr get
+|       |-- delete.ts   # btr delete
+|       |-- stats.ts    # btr stats
+|       |-- serve.ts    # btr serve
+|       |-- setup.ts    # btr setup
+|       |-- reset.ts    # btr reset
+|       +-- agent.ts    # btr agent
+|-- .claude/
+|   +-- skills/         # Claude Code skills (5 files)
+|-- .cursorrules        # Cursor integration protocol
+|-- tests/              # 122 passing tests
+|-- docs/
+|   +-- INTEGRATION_GUIDE.md
++-- package.json
+```
+
+---
+
 ## License
 
 MIT License - see [LICENSE](LICENSE) for details.
+
+---
 
 ## Related Documentation
 

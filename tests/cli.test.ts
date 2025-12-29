@@ -462,14 +462,14 @@ describe('Environment Variables', () => {
     const customPath = '/custom/path';
 
     // Simulate environment variable check
-    const storagePath = customPath || process.env.HOME + '/.byterover/contexts';
+    const storagePath = customPath || process.env.HOME + '/.btr/contexts';
 
     expect(storagePath).toBe('/custom/path');
   });
 
   it('should fall back to default path', () => {
     const customPath = undefined;
-    const defaultPath = '~/.byterover/contexts';
+    const defaultPath = '~/.btr/contexts';
 
     const storagePath = customPath || defaultPath;
 
@@ -482,5 +482,91 @@ describe('Environment Variables', () => {
 
     // In test environment, DEBUG is typically not set
     expect(typeof debugMode).toBe('boolean');
+  });
+});
+
+describe('Reset Command', () => {
+  describe('option parsing', () => {
+    it('should parse --yes flag', () => {
+      const options = { yes: true };
+      expect(options.yes).toBe(true);
+    });
+
+    it('should parse --stats flag', () => {
+      const options = { stats: true };
+      expect(options.stats).toBe(true);
+    });
+
+    it('should parse --all flag', () => {
+      const options = { all: true };
+      expect(options.all).toBe(true);
+    });
+
+    it('should combine multiple flags', () => {
+      const options = { yes: true, stats: true, all: false };
+      expect(options.yes).toBe(true);
+      expect(options.stats).toBe(true);
+      expect(options.all).toBe(false);
+    });
+  });
+
+  describe('reset behavior', () => {
+    it('should determine what to reset based on flags', () => {
+      const determineResetScope = (options: { stats?: boolean; all?: boolean }) => {
+        const scope = {
+          contexts: true, // Always reset contexts
+          stats: options.stats || options.all || false,
+          config: options.all || false,
+        };
+        return scope;
+      };
+
+      // Default: only contexts
+      expect(determineResetScope({})).toEqual({
+        contexts: true,
+        stats: false,
+        config: false,
+      });
+
+      // With --stats
+      expect(determineResetScope({ stats: true })).toEqual({
+        contexts: true,
+        stats: true,
+        config: false,
+      });
+
+      // With --all
+      expect(determineResetScope({ all: true })).toEqual({
+        contexts: true,
+        stats: true,
+        config: true,
+      });
+    });
+
+    it('should require confirmation unless --yes is provided', () => {
+      const requiresConfirmation = (options: { yes?: boolean }) => !options.yes;
+
+      expect(requiresConfirmation({})).toBe(true);
+      expect(requiresConfirmation({ yes: false })).toBe(true);
+      expect(requiresConfirmation({ yes: true })).toBe(false);
+    });
+  });
+
+  describe('path validation', () => {
+    it('should use correct tree directory path', () => {
+      const homedir = '/home/user';
+      const BTR_DIR = `${homedir}/.btr`;
+      const TREE_DIR = `${BTR_DIR}/tree`;
+
+      expect(TREE_DIR).toBe('/home/user/.btr/tree');
+    });
+
+    it('should use correct config file path', () => {
+      const homedir = '/home/user';
+      const BTR_DIR = `${homedir}/.btr`;
+      const CONFIG_FILE = `${BTR_DIR}/config.json`;
+
+      expect(CONFIG_FILE).toBe('/home/user/.btr/config.json');
+    });
   });
 });

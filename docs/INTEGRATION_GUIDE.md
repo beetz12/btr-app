@@ -149,6 +149,24 @@ btr agent -i
 | `-t, --max-tokens <n>` | Max response tokens (default: 4096) |
 | `-s, --session <id>` | Continue a previous session |
 
+### Resetting the Context Tree
+
+To start fresh or clear all saved contexts:
+
+```bash
+# Reset with confirmation prompt
+btr reset
+
+# Skip confirmation (for scripts)
+btr reset --yes
+
+# Also reset usage statistics
+btr reset --stats
+
+# Reset everything (contexts, stats, config)
+btr reset --all --yes
+```
+
 ---
 
 ## Cursor Integration
@@ -352,6 +370,9 @@ ls ~/.btr/tree/
 
 # List all contexts
 btr list
+
+# Or start fresh (reinitialize removes existing data)
+btr init --yes
 ```
 
 ### Debug Mode
@@ -376,6 +397,7 @@ btr --help
 # Command-specific help
 btr agent --help
 btr setup --help
+btr reset --help
 ```
 
 ---

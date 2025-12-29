@@ -117,8 +117,8 @@ check_prerequisites() {
 demo_init() {
     print_header "Step 1: Initialize Context Tree"
 
-    print_info "Initializing the Byterover context tree..."
-    print_info "This creates the storage directory at ~/.byterover/contexts/"
+    print_info "Initializing the BTR context tree..."
+    print_info "This creates the storage directory at ~/.btr/tree/"
     echo ""
 
     run_command "$BYTEROVER_CMD init"
