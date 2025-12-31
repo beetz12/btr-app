@@ -28,9 +28,11 @@ cat examples/api-response-context.md | btr curate api response-format --tags api
 # 4. Verify setup
 btr list
 
-# 5. Set up Claude Code with fresh session
+# 5. Set up Claude Code with fresh session (installs Skills + Stop hooks)
 btr setup --auto
 ```
+
+**Note:** `btr setup --auto` now automatically installs Stop hooks that enable proactive capture behavior.
 
 ---
 
@@ -100,7 +102,7 @@ Claude Code IDE with fresh session.
 
 ### Script
 
-> "I'm in Claude Code with our BTR Skills installed. Watch what happens after we solve a problem together."
+> "I'm in Claude Code with BTR Skills and Stop hooks installed. Watch what happens after we solve a problem together."
 
 ### Type in Claude Code
 ```
@@ -120,34 +122,41 @@ Requirements:
 
 ### Script
 
-> "I test it and confirm: 'Perfect, that works!'"
+> "I test it quickly and confirm it works..."
 
 ### Type in Claude Code
 ```
-Perfect, that works!
+Works great, thanks!
+```
+
+### Claude Response (implementation complete)
+```
+Done! I've added the Redis-based rate limiting middleware with:
+- Atomic INCR operations for distributed limiting
+- Fail-open error handling for high availability
+- Smart user ID vs IP identification
+- Standard rate limit headers
 ```
 
 ### Part 3B: The Magic Moment [30 seconds]
 
-*[PAUSE 1 second - this is the key moment]*
+*[PAUSE 1 second - Stop hook fires after Claude finishes]*
 
 ### Claude's Proactive Response (show this appearing)
 ```
-Great! The rate limiting pattern we just implemented could be valuable
-for future API work. Should I save this to BTR?
+I implemented a Redis-based rate limiting pattern that could be valuable
+for future API work. Would you like me to save this to BTR?
 
 I'd capture under api/rate-limiting:
 - Redis atomic INCR operations for distributed limiting
 - Fail-open error handling strategy
 - User ID vs IP-based identification logic
 - Standard rate limit headers (X-RateLimit-Limit, Retry-After)
-
-Would you like me to save this?
 ```
 
 ### Script
 
-> "Notice: I didn't ask Claude to document this. The btr-capture Skill detected a confirmed implementation and proactively offered to save it.
+> "Notice: I didn't ask Claude to document this. The Stop hook fired after Claude finished the implementation, evaluated the session, and proactively offered to save the pattern.
 >
 > This is agent-mediated capture—the AI handles the cognitive overhead of deciding what's worth preserving."
 
@@ -378,7 +387,7 @@ Return to clean terminal, then show comparison slide.
 
 > "BTR is a strict superset of ByteRover 3.0. Our CLI commands—`btr query`, `btr curate`—work exactly like `brv` commands. Any workflow that works with ByteRover works with BTR.
 >
-> But here's what pure CLI can't do: proactive capture. Claude detected our pattern was valuable and offered to save it. That's agent-mediated capture—the AI handles the cognitive overhead. Pure CLI can only respond when called. Skills can instruct the AI *when* to act, not just *how* to act.
+> But here's what pure CLI can't do: proactive capture. The Stop hook fired after Claude finished, evaluated the session, and offered to save the pattern. That's agent-mediated capture—the AI handles the cognitive overhead. Pure CLI can only respond when called. Stop hooks enable the AI to evaluate *after* responding, not just during.
 >
 > Context intelligence that compounds, with zero friction."
 
@@ -432,7 +441,7 @@ github.com/[your-username]/btr-cli
 | Closing (w/ differentiation) | 0:15 | 4:20 |
 
 ### Key Moments to Emphasize
-1. **[1:30]** The proactive trigger - pause before Claude's response
+1. **[1:30]** The Stop hook firing - pause after Claude finishes, before the proactive offer
 2. **[2:45]** The automatic pattern retrieval - this is the ROI moment
 3. **[3:30]** "One command configures everything"
 4. **[4:00]** The stats showing quantified value
@@ -459,7 +468,7 @@ This gives you a 3:30 version while keeping the core narrative intact.
 
 Throughout the demo, these points should come through clearly:
 
-1. **Agent-Mediated Capture**: "I didn't ask Claude to document this—it detected the value and offered to save it."
+1. **Stop Hook Capture**: "I didn't ask Claude to document this—the Stop hook fired, evaluated the session, and offered to save it."
 
 2. **Zero Friction**: "5 seconds to save, hours saved on every reuse."
 
@@ -467,7 +476,7 @@ Throughout the demo, these points should come through clearly:
 
 4. **ByteRover 3.0 Alignment**: "Our CLI commands work exactly like `brv`—this is additive, not different."
 
-5. **Proactive Skills**: "Pure CLI can't do this—Skills enable the AI to detect and suggest."
+5. **Proactive Hooks**: "Stop hooks fire after Claude responds, evaluate work, and suggest capture. Pure CLI can't do this."
 
 ---
 
@@ -484,13 +493,13 @@ Throughout the demo, these points should come through clearly:
 |------------|---------------|-----|
 | CLI commands | `brv query/curate` | `btr query/curate` (identical) |
 | Any bash agent | ✓ | ✓ |
-| **Proactive capture** | **Impossible** | **✓ via Skills** |
+| **Proactive capture** | **Impossible** | **✓ via Stop hooks** |
 | Tool discovery | Agent must know | MCP auto-discovery |
 | Type safety | None | Zod schemas |
 
 **The killer talking point:**
 
-> "ByteRover 3.0's pure CLI is elegant but **reactive**—users must remember to save patterns. BTR adds **proactive** capture via Skills: Claude detects 'That works!' and offers to save. This agent-mediated behavior is **impossible with pure CLI**—there's no mechanism for a bash command to instruct an AI to proactively offer something."
+> "ByteRover 3.0's pure CLI is elegant but **reactive**—users must remember to save patterns. BTR adds **proactive** capture via Stop hooks: after Claude finishes, the hook fires, evaluates the session, and offers to save valuable patterns. This behavior is **impossible with pure CLI**—there's no mechanism for a bash command to instruct an AI to proactively offer something after responding."
 
 **For the interview:**
 

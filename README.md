@@ -34,7 +34,7 @@ BTR provides:
 - **Natural Language Search** - Query your context tree using plain English with relevance scoring
 - **AI-Powered Terminal Agent** - Interactive agent that searches your contexts and synthesizes answers
 - **Usage Analytics & ROI Metrics** - Track retrievals and see quantified time savings
-- **Proactive Capture via Claude Code Skills** - AI suggests saving patterns without interrupting your flow
+- **Proactive Capture via Stop Hooks** - AI evaluates your session and suggests saving valuable patterns
 - **Cross-Platform MCP Integration** - Works seamlessly with Cursor and Claude Desktop
 - **File-Based Storage** - Simple JSON files in `~/.btr/tree/`--no database dependencies, fully portable
 - **Auto-Setup** - One command configures all your tools
@@ -200,23 +200,29 @@ The agent will retrieve your saved context and provide a contextual answer.
 
 ### Test Proactive Capture (requires Claude Code)
 
-**First, ensure skills are installed:**
+**First, ensure hooks are installed:**
 ```bash
 btr setup --auto
 ```
 
-**Then test the proactive trigger:**
+**How proactive capture works:**
 
-1. Start a NEW Claude Code session (skills load at session start)
-2. Ask Claude to help with something non-trivial (e.g., "Help me add input validation to this form")
-3. After Claude helps and you confirm it works, say: **"Perfect, that works!"**
-4. Claude should recognize the trigger phrase and ask: "Save to BTR?"
+1. Start a NEW Claude Code session (hooks load at session start)
+2. Work with Claude on any non-trivial task (e.g., "Help me add input validation to this form")
+3. After Claude finishes responding, the Stop hook automatically evaluates if anything capture-worthy was implemented
+4. If valuable, Claude asks: "Would you like to save this to BTR?"
 5. Say "Yes" and verify with `btr list`
 
-**Trigger phrases that activate proactive capture:**
-- "That works!", "Perfect!", "It's working now"
-- "Thanks, that fixed it!"
-- Any confirmation after solving a bug or establishing a pattern
+**What triggers capture evaluation:**
+- New patterns or reusable code established
+- Bug fixes with non-obvious solutions
+- Architecture decisions finalized
+- Complex implementations completed
+
+**What gets skipped:**
+- Trivial changes (typos, imports, formatting)
+- Simple Q&A without code changes
+- Incomplete implementations
 
 ---
 
@@ -226,51 +232,72 @@ btr setup --auto
 
 ### How It Works
 
-BTR includes Claude Code Skills that monitor your development session. When Claude detects you've solved something worth preserving, it offers to capture it--no context switching required.
+BTR uses **Stop hooks** that fire automatically after Claude finishes responding. An LLM evaluates each response to determine if anything capture-worthy was implemented--no trigger phrases required.
 
-### Trigger Conditions
+**The flow:**
+1. You work with Claude on a task
+2. Claude responds with implementation, fix, or solution
+3. Stop hook fires automatically after Claude finishes
+4. LLM evaluates: "Was anything valuable established here?"
+5. If yes, Claude asks: "Would you like to save this to BTR?"
 
-Claude will ask "Save to BTR?" after:
+### What Gets Captured
 
-- User confirms code works ("That works!", "Perfect!", "Great!")
-- Bug is successfully fixed
-- Architecture decision is finalized
-- New pattern is established
-- Complex problem is solved
-- Workaround for a tricky issue is found
+The hook evaluates whether the session produced:
+
+- **New patterns** - Reusable code structures or approaches
+- **Bug fixes** - Non-obvious solutions worth remembering
+- **Architecture decisions** - Choices that should be documented
+- **Complex implementations** - Multi-step solutions
+- **Workarounds** - Tricky issues with non-standard fixes
+
+### What Gets Skipped
+
+The hook intelligently ignores:
+
+- Trivial changes (typos, import fixes, formatting)
+- Simple Q&A without code changes
+- Incomplete implementations still in progress
+- Generic advice without project-specific value
 
 ### Example Dialogue
 
 ```
-You: "That fixed the authentication issue, thanks!"
+You: "Help me implement JWT refresh token rotation"
 
-Claude: "Great! The JWT refresh token rotation pattern we implemented could be
-valuable for future auth work. Save to BTR?
+Claude: [Implements the solution with rotation logic, concurrent request
+handling, and token invalidation]
+
+--- Stop hook fires, LLM evaluates the response ---
+
+Claude: "The JWT refresh token rotation pattern we just implemented could be
+valuable for future auth work. Would you like to save this to BTR?
 
 I'd capture:
 - Domain: auth
 - Topic: jwt-refresh-rotation
 - Key details: Rotation logic, concurrent request handling, token invalidation
-
-Would you like me to save this?"
+- Tags: jwt, security, tokens, rotation"
 
 You: "Yes"
 
 Claude: "Saved to BTR: auth/jwt-refresh-rotation
-        Tags: jwt, security, tokens, rotation
 
-        This pattern is now available in all future sessions and to your teammates."
+This pattern is now available in all future sessions and to your teammates."
 ```
 
-### Periodic Check-In
+### Why Hooks Instead of Phrase Detection
 
-Every 10-15 messages during active development, Claude considers:
+Previous versions used trigger phrases like "Perfect!" or "That works!" This had limitations:
 
-- Have we established patterns worth preserving?
-- Did we make decisions that should be documented?
-- Is there context that would help future sessions?
+- **Inconsistent**: Users don't always use expected phrases
+- **False positives**: "That works" during debugging vs. final confirmation
+- **Missed opportunities**: Great implementations without verbal confirmation
 
-This ensures valuable knowledge doesn't slip away even when you're deep in implementation.
+Stop hooks are more reliable:
+- **Automatic**: No special phrases needed
+- **Context-aware**: LLM evaluates actual implementation value
+- **Consistent**: Same evaluation logic for every response
 
 ### Analyzing Existing Code
 
@@ -542,9 +569,9 @@ Claude: "I'll add registration rate limiting using our established Redis-based
 
 BTR integrates with AI coding assistants through platform-appropriate mechanisms:
 
-### Claude Code (Skills + MCP)
+### Claude Code (Skills + MCP + Hooks)
 
-Claude Code gets the richest integration with **proactive Skills** that automatically suggest context capture, plus MCP tools for retrieval.
+Claude Code gets the richest integration with **Stop hooks** for proactive capture, **Skills** for explicit commands, plus MCP tools for retrieval.
 
 **Automatic Setup:**
 ```bash
@@ -552,8 +579,14 @@ btr setup --auto
 ```
 
 This installs:
-- 5 Skills to `.claude/skills/` (proactive capture, query, curate, list, stats)
+- 5 Skills to `.claude/skills/` (capture, query, curate, list, stats)
+- Stop hooks for proactive capture (evaluates each response for capture-worthy content)
 - MCP server configuration
+
+**To skip hook installation:**
+```bash
+btr setup --auto --no-hooks
+```
 
 **Manual MCP Setup:**
 ```bash
@@ -713,11 +746,11 @@ This means `btr setup --auto` "just works" regardless of how BTR was installed. 
 
 BTR implements three integration strategies, each optimized for platform capabilities:
 
-**Claude Code (Skills + CLI)**
-- Skills provide proactive behavior via `.claude/skills/`
-- Skills specify trigger conditions (e.g., "after confirmed implementation, ask to save") that achieve agent-mediated capture
-- Skills internally execute CLI commands (`btr query`, `btr curate`)
-- This enables the AI to detect valuable context and offer to save it—without requiring user prompting
+**Claude Code (Hooks + Skills + CLI)**
+- **Stop hooks** enable proactive capture—fires after each Claude response, LLM evaluates if capture-worthy
+- **Skills** provide explicit commands (`/btr-capture`, `/btr-query`, etc.) for user-initiated actions
+- Both hooks and skills internally execute CLI commands (`btr query`, `btr curate`)
+- Hooks enable automatic detection of valuable context; Skills enable explicit invocation when needed
 
 **Cursor/Claude Desktop (MCP + CLI)**
 - MCP provides structured tool interface via stdio protocol

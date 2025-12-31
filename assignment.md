@@ -46,24 +46,30 @@ So we built a multi-integration architecture that uses different technical appro
 
 ### The Three Integration Methods
 
-**For Claude Code, we implemented Agent Skills** - these are special capabilities defined in `.claude/skills/` directories that Claude Code automatically discovers. What's powerful about skills is they can include proactive instructions. For example, our `btr-capture` skill has a section that says "After ANY of these events (user confirms code works, bug was fixed, architecture decision made), ASK the user if they want to save the context." This is true agent-mediated behavior - Claude proactively suggests captures without the user having to remember to do it.
+**For Claude Code, we implemented two integration mechanisms: Agent Skills for explicit invocation and Stop Hooks for proactive capture.**
 
-Here's what the proactive instructions look like:
+**Skills** are special capabilities defined in `.claude/skills/` directories that Claude Code automatically discovers. They provide explicit commands like `btr-query`, `btr-curate`, `btr-list`, and `btr-stats` that users or Claude can invoke directly. Skills call CLI commands internally, so there's no MCP overhead in Claude Code's context window.
 
-```markdown
-## PROACTIVE BEHAVIOR (CRITICAL)
+**Stop Hooks** are the mechanism that enables proactive, agent-mediated capture. Unlike phrase-detection (which would be brittle and unreliable), Stop hooks are event-driven - they fire automatically after Claude finishes responding. When a hook fires, an LLM evaluates whether the completed work represents something worth capturing (a solved bug, established pattern, architecture decision, etc.).
 
-After ANY of these events, ASK the user if they want to save the context:
+Here's how proactive capture actually works:
 
-1. User confirms code works - "That works!", "Perfect!"
-2. Bug was fixed - Successfully resolved an issue
-3. Architecture decision made - Discussed and decided on approach
-4. New pattern established - Created a reusable pattern
+```
+Stop Hook Flow:
+  Claude finishes implementing solution
+  ↓
+  Stop hook fires (event-driven, reliable)
+  ↓
+  LLM evaluates: "Was this capture-worthy work?"
+  ↓
+  If yes → Claude offers: "Should I save this pattern?"
+  ↓
+  User confirms → Context captured
 ```
 
 When triggered, Claude might say something like: "Great! The JWT refresh token rotation pattern we implemented could be valuable for future auth work. Should I save this to Byterover? I'd capture the rotation logic, error handling, and token invalidation under auth/jwt-refresh-rotation."
 
-Skills call the CLI commands internally, so there's no MCP overhead in Claude Code's context window.
+The `btr setup --auto` command installs these hooks to `.claude/settings.json` automatically.
 
 **For Cursor, we use the MCP server** (`btr serve`) combined with a `.cursorrules` file. Cursor reads `.cursorrules` automatically at the start of every conversation, so we use it to establish a protocol: "Before starting tasks, query for relevant context. After completing work, suggest capturing valuable patterns." Then the MCP tools provide the actual functionality.
 
@@ -134,28 +140,32 @@ Pure CLI (ByteRover 3.0 approach):
   User must decide what to capture and how to tag it
   → Reactive, user-driven, relies on user discipline
 
-BTR with Skills:
+BTR with Stop Hooks:
   User finishes solving problem
-  Claude detects "That works!" or "Perfect!"
-  Claude OFFERS to save: "Should I capture this pattern?"
+  Claude completes its response
+  Stop hook fires automatically (event-driven)
+  LLM evaluates: "Was this capture-worthy work?"
+  If yes → Claude OFFERS: "Should I capture this pattern?"
   User says "yes" → Done
   → Agent-mediated, proactive, friction approaches zero
 ```
 
-**This proactive behavior is impossible with pure CLI.** There is no mechanism for a bash command to instruct an AI to monitor conversation flow and proactively offer something. The CLI can only respond when called—it cannot initiate. Skills can include instructions that tell Claude *when* to act, not just *how* to act.
+**This proactive behavior is impossible with pure CLI.** There is no mechanism for a bash command to instruct an AI to monitor conversation flow and proactively offer something. The CLI can only respond when called—it cannot initiate.
+
+**Why Stop Hooks over phrase-detection?** Earlier designs considered detecting phrases like "That works!" or "Perfect!" to trigger capture suggestions. This approach is fundamentally brittle—users express satisfaction in countless ways, and false positives/negatives are inevitable. Stop hooks are event-driven and concrete: they fire after Claude finishes responding, then an LLM evaluates whether the completed work merits capture. This is reliable because it evaluates the actual work done, not user sentiment.
 
 #### Technical Comparison
 
-| Capability | ByteRover 3.0 (CLI Only) | BTR (CLI + MCP + Skills) |
+| Capability | ByteRover 3.0 (CLI Only) | BTR (CLI + MCP + Hooks) |
 |------------|---------------------------|--------------------------|
 | Basic query/curate | ✓ | ✓ |
 | Universal agent compatibility | ✓ (any bash agent) | ✓ (any bash agent) |
 | Setup complexity | Very simple | Simple (`btr setup --auto`) |
 | Context window overhead | None | Minimal (MCP optional) |
-| **Proactive capture** | **Impossible** | **✓ Skills enable this** |
+| **Proactive capture** | **Impossible** | **✓ Stop hooks enable this** |
 | Tool discovery | Agent must know commands | MCP tools auto-appear |
 | Type safety/validation | None | Zod schemas (MCP) |
-| Platform optimization | No | Yes (Skills, .cursorrules) |
+| Platform optimization | No | Yes (Skills, Hooks, .cursorrules) |
 
 #### Why This Matters
 
@@ -163,15 +173,15 @@ The difference between reactive and proactive capture has profound implications:
 
 **Reactive (CLI-only):** Success depends on user discipline. Users must remember to capture, recognize what's worth capturing, and context-switch from implementation to documentation. In practice, most valuable patterns are never captured because the moment passes.
 
-**Proactive (Skills-enabled):** Success is automatic. The AI recognizes valuable moments, suggests capture, handles the details. Users stay in flow. Capture happens as a natural byproduct of work.
+**Proactive (Hook-enabled):** Success is automatic. Stop hooks fire after Claude finishes work, an LLM evaluates whether the work is capture-worthy, and if so, suggests capture. Users stay in flow. Capture happens as a natural byproduct of work. This is event-driven (concrete, reliable) rather than phrase-matching (brittle, unreliable).
 
-This is why I advocated in Question 1 for "agent-mediated, not user-driven" capture. Pure CLI, however elegant, leaves the burden on users. Skills shift that burden to the AI where it belongs.
+This is why I advocated in Question 1 for "agent-mediated, not user-driven" capture. Pure CLI, however elegant, leaves the burden on users. Stop hooks shift that burden to the AI where it belongs.
 
 #### Interview Talking Points
 
 1. **"ByteRover 3.0's pure CLI is elegant but inherently reactive."** Users must remember to save patterns. In practice, most valuable patterns are lost.
 
-2. **"BTR adds proactive capture via Skills—agent-mediated capture that pure CLI fundamentally cannot achieve."** When Claude detects "That works!", it offers to save. There's no mechanism for a bash command to initiate this.
+2. **"BTR adds proactive capture via Stop hooks—agent-mediated capture that pure CLI fundamentally cannot achieve."** Stop hooks fire after Claude finishes responding, an LLM evaluates the work, and if capture-worthy, Claude offers to save. This is event-driven (reliable) rather than phrase-detection (brittle). There's no mechanism for a bash command to initiate this.
 
 3. **"We provide full CLI compatibility—`btr query` equals `brv query`—PLUS enhanced capabilities."** It's a strict superset, not a departure.
 
@@ -260,7 +270,7 @@ btr setup --dry-run   # Preview changes first
 
 Rather than forcing users to manually edit JSON config files, I built automatic setup that handles everything. The `btr setup` command detects which IDEs are installed and configures them appropriately.
 
-For Claude Code, I created five skills in `.claude/skills/`: `btr-capture` for proactive capture, `btr-query` for natural language search, `btr-curate` for AI-powered metadata extraction, `btr-list` to browse contexts, and `btr-stats` for analytics. The capture skill has explicit "PROACTIVE BEHAVIOR" instructions that make Claude offer to save patterns automatically after confirmed implementations—this is the agent-mediated capture I described in my earlier answers.
+For Claude Code, I created five skills in `.claude/skills/`: `btr-capture` for explicit capture invocation, `btr-query` for natural language search, `btr-curate` for AI-powered metadata extraction, `btr-list` to browse contexts, and `btr-stats` for analytics. Additionally, `btr setup --auto` installs Stop hooks to `.claude/settings.json` that enable proactive capture - these hooks fire after Claude finishes responding and use LLM evaluation to determine if the completed work is capture-worthy. This event-driven approach is more reliable than phrase-detection and delivers the agent-mediated capture I described in my earlier answers.
 
 For Cursor, there's a `.cursorrules` file that implements a context protocol guiding when to search for context and when to suggest saving. Combined with the MCP server, this gives Cursor users a similar experience.
 
@@ -309,7 +319,7 @@ This prototype demonstrates a complete context intelligence system that:
 1. **Satisfies all assignment requirements** - Context capture agent, CLI, TypeScript, IDE integration
 2. **CLI-compatible with ByteRover 3.0** - `btr query` = `brv query`, identical interface
 3. **A strict superset** - Everything ByteRover 3.0 can do, plus enhanced capabilities
-4. **Proactive capture via Skills** - Agent-mediated, not user-driven (the key differentiator that pure CLI cannot achieve)
+4. **Proactive capture via Stop hooks** - Event-driven, agent-mediated capture (the key differentiator that pure CLI cannot achieve)
 5. **Structured MCP tools** - For platforms that benefit from schema validation and tool discovery
 6. **Production-ready** - 122 passing tests validating the implementation
 
@@ -470,14 +480,34 @@ X-RateLimit-Remaining: 99
 X-RateLimit-Reset: 2025-12-27T15:45:00.000Z
 ```
 
-**Sarah:** "Perfect! This works exactly as needed. The Redis-based approach will scale horizontally."
+**Sarah:** "The Redis-based approach will scale horizontally. Let me test a few edge cases..."
+
+*Sarah runs additional tests, confirms the implementation is solid.*
 
 #### Step 2: Automatic Capture Trigger (The Magic Moment)
 
-**Claude Code (proactively):**
+After Claude finishes its response confirming the implementation works, **the Stop hook fires automatically**. This is event-driven - no phrase detection needed.
+
+**Behind the scenes:**
 ```
-Great! The rate limiting implementation is working well. I notice we established
-several valuable patterns here:
+Stop Hook Flow:
+  Claude's response completes
+  ↓
+  Stop hook fires (configured via `btr setup --auto`)
+  ↓
+  LLM evaluates the completed work:
+    - Was a non-trivial problem solved?
+    - Was a reusable pattern established?
+    - Was an architectural decision made?
+  ↓
+  Evaluation result: "Yes - rate limiting pattern worth capturing"
+  ↓
+  Claude offers to save
+```
+
+**Claude Code (proactively, triggered by Stop hook evaluation):**
+```
+I notice we established several valuable patterns in this rate limiting work:
 
 ✓ Redis-based rate limiting using atomic INCR operations
 ✓ Fail-open error handling (don't block traffic if Redis fails)
@@ -493,7 +523,7 @@ This will help ensure consistency when we add rate limiting to other endpoints.
 
 **Sarah:** "Yes, save it."
 
-**Claude Code executes the btr-capture skill:**
+**Claude Code executes the btr-curate skill:**
 ```typescript
 // Claude internally runs this command via the skill
 $ btr curate api rate-limiting --content "Redis-based rate limiting

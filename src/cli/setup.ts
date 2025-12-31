@@ -29,6 +29,7 @@ const __dirname = dirname(__filename);
 interface SetupOptions {
   auto?: boolean;
   dryRun?: boolean;
+  force?: boolean;
   noCursor?: boolean;
   noClaude?: boolean;
   noClaudeDesktop?: boolean;
@@ -432,7 +433,7 @@ function mergeSettings(existing: ClaudeSettings, source: ClaudeSettings): Claude
 /**
  * Installs Claude Code hooks configuration to the current project.
  */
-function installHooksConfig(dryRun: boolean): SetupResult {
+function installHooksConfig(dryRun: boolean, force: boolean = false): SetupResult {
   try {
     const srcSettings = readSourceSettings();
     const destPath = getProjectSettingsPath();
@@ -448,8 +449,9 @@ function installHooksConfig(dryRun: boolean): SetupResult {
     const existingSettings = readProjectSettings(destPath);
     const mergedSettings = mergeSettings(existingSettings, srcSettings);
 
-    // Check if hooks are already configured (same content)
+    // Check if hooks are already configured (same content) - skip check if force flag is set
     if (
+      !force &&
       existingSettings.hooks &&
       JSON.stringify(existingSettings.hooks) === JSON.stringify(mergedSettings.hooks)
     ) {
@@ -628,7 +630,7 @@ async function setupHandler(options: SetupOptions): Promise<void> {
 
   // Install hooks
   if (!options.noHooks) {
-    const result = installHooksConfig(options.dryRun || false);
+    const result = installHooksConfig(options.dryRun || false, options.force || false);
     results.push(result);
   }
 
@@ -676,6 +678,7 @@ export function createSetupCommand(): Command {
     .description('Auto-configure BTR integrations for Cursor, Claude Code, and Claude Desktop')
     .option('--auto', 'Run non-interactively (no prompts)')
     .option('--dry-run', 'Preview changes without applying them')
+    .option('--force', 'Force update hooks even if already configured')
     .option('--no-cursor', 'Skip Cursor configuration')
     .option('--no-claude', 'Skip Claude Code configuration')
     .option('--no-claude-desktop', 'Skip Claude Desktop configuration')
