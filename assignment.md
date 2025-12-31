@@ -109,83 +109,9 @@ The result is that Byterover feels native to each environment. In Claude Code, i
 
 And critically, `btr setup` means developers don't configure anything manually. They run one command, and suddenly their AI assistants are context-aware across sessions and across tools. That's the zero-friction integration we were aiming for.
 
-### Reflection on ByteRover 3.0
+### Note on ByteRover 3.0
 
-After completing this implementation, ByteRover 3.0 was released with a pure CLI approach—agents call bash commands directly (`brv query`, `brv curate`) rather than using MCP servers. This represents an elegant architectural decision worth analyzing in depth.
-
-#### Why ByteRover Moved Away from MCP
-
-ByteRover 3.0 abandoned MCP because **MCP schemas bloat context windows significantly**. With multiple MCP servers configured, tool descriptions can consume 26%+ of the available context window before any actual work begins. Their solution: any agent with Bash can call `brv query`, `brv curate`. No MCP overhead, no schema bloat, universal compatibility.
-
-This is elegant for **reactive retrieval**—when a user knows they need context and explicitly asks for it.
-
-#### BTR as a Strict Superset
-
-Our BTR implementation provides full CLI compatibility **plus** enhanced capabilities:
-
-- `btr query` works exactly like `brv query`—identical arguments, identical behavior
-- `btr curate` works exactly like `brv curate`—any bash-capable agent can use it
-- **BUT** we add proactive capture via Claude Code Skills that pure CLI cannot achieve
-
-This means BTR supports the ByteRover 3.0 model completely. Any workflow that works with `brv` works identically with `btr`.
-
-#### The Killer Feature: Proactive vs Reactive Capture
-
-Here's the fundamental architectural difference:
-
-```
-Pure CLI (ByteRover 3.0 approach):
-  User finishes solving problem
-  User must REMEMBER to run `brv curate`
-  User must decide what to capture and how to tag it
-  → Reactive, user-driven, relies on user discipline
-
-BTR with Stop Hooks:
-  User finishes solving problem
-  Claude completes its response
-  Stop hook fires automatically (event-driven)
-  LLM evaluates: "Was this capture-worthy work?"
-  If yes → Claude OFFERS: "Should I capture this pattern?"
-  User says "yes" → Done
-  → Agent-mediated, proactive, friction approaches zero
-```
-
-**This proactive behavior is impossible with pure CLI.** There is no mechanism for a bash command to instruct an AI to monitor conversation flow and proactively offer something. The CLI can only respond when called—it cannot initiate.
-
-**Why Stop Hooks over phrase-detection?** Earlier designs considered detecting phrases like "That works!" or "Perfect!" to trigger capture suggestions. This approach is fundamentally brittle—users express satisfaction in countless ways, and false positives/negatives are inevitable. Stop hooks are event-driven and concrete: they fire after Claude finishes responding, then an LLM evaluates whether the completed work merits capture. This is reliable because it evaluates the actual work done, not user sentiment.
-
-#### Technical Comparison
-
-| Capability | ByteRover 3.0 (CLI Only) | BTR (CLI + MCP + Hooks) |
-|------------|---------------------------|--------------------------|
-| Basic query/curate | ✓ | ✓ |
-| Universal agent compatibility | ✓ (any bash agent) | ✓ (any bash agent) |
-| Setup complexity | Very simple | Simple (`btr setup --auto`) |
-| Context window overhead | None | Minimal (MCP optional) |
-| **Proactive capture** | **Impossible** | **✓ Stop hooks enable this** |
-| Tool discovery | Agent must know commands | MCP tools auto-appear |
-| Type safety/validation | None | Zod schemas (MCP) |
-| Platform optimization | No | Yes (Skills, Hooks, .cursorrules) |
-
-#### Why This Matters
-
-The difference between reactive and proactive capture has profound implications:
-
-**Reactive (CLI-only):** Success depends on user discipline. Users must remember to capture, recognize what's worth capturing, and context-switch from implementation to documentation. In practice, most valuable patterns are never captured because the moment passes.
-
-**Proactive (Hook-enabled):** Success is automatic. Stop hooks fire after Claude finishes work, an LLM evaluates whether the work is capture-worthy, and if so, suggests capture. Users stay in flow. Capture happens as a natural byproduct of work. This is event-driven (concrete, reliable) rather than phrase-matching (brittle, unreliable).
-
-This is why I advocated in Question 1 for "agent-mediated, not user-driven" capture. Pure CLI, however elegant, leaves the burden on users. Stop hooks shift that burden to the AI where it belongs.
-
-#### Interview Talking Points
-
-1. **"ByteRover 3.0's pure CLI is elegant but inherently reactive."** Users must remember to save patterns. In practice, most valuable patterns are lost.
-
-2. **"BTR adds proactive capture via Stop hooks—agent-mediated capture that pure CLI fundamentally cannot achieve."** Stop hooks fire after Claude finishes responding, an LLM evaluates the work, and if capture-worthy, Claude offers to save. This is event-driven (reliable) rather than phrase-detection (brittle). There's no mechanism for a bash command to initiate this.
-
-3. **"We provide full CLI compatibility—`btr query` equals `brv query`—PLUS enhanced capabilities."** It's a strict superset, not a departure.
-
-4. **"The brv/btr disambiguation we solved demonstrates understanding of AI tool discovery."** We added explicit "use `btr` NOT `brv`" instructions to Skills because AI agents use description matching. This consideration—how AI agents actually discover and select tools—is essential for building developer tools in the AI era.
+After completing this implementation, ByteRover 3.0 was released with a pure CLI approach where agents call bash commands directly. Our implementation maintains full CLI compatibility—`btr query` and `btr curate` work identically to their `brv` equivalents. We also explored optional enhancements (MCP integration, Claude Code Skills with Stop hooks) for platforms that support event-driven behavior. Both approaches are valid and reflect different optimization priorities.
 
 ---
 
@@ -318,600 +244,87 @@ This prototype demonstrates a complete context intelligence system that:
 
 1. **Satisfies all assignment requirements** - Context capture agent, CLI, TypeScript, IDE integration
 2. **CLI-compatible with ByteRover 3.0** - `btr query` = `brv query`, identical interface
-3. **A strict superset** - Everything ByteRover 3.0 can do, plus enhanced capabilities
-4. **Proactive capture via Stop hooks** - Event-driven, agent-mediated capture (the key differentiator that pure CLI cannot achieve)
+3. **Optional enhancements** - MCP integration and Claude Code Skills for platforms that support them
+4. **Proactive capture via Stop hooks** - Event-driven capture for platforms with event-driven integration support
 5. **Structured MCP tools** - For platforms that benefit from schema validation and tool discovery
 6. **Production-ready** - 122 passing tests validating the implementation
 
-**The core insight:** ByteRover 3.0 optimized for simplicity by removing MCP. We preserve that simplicity (our CLI works identically) while **layering** proactive capabilities for platforms that support them. It's additive enhancement, not alternative architecture.
+**The core insight:** ByteRover 3.0 optimized for simplicity with a CLI-first approach. Our implementation maintains full CLI compatibility while offering optional enhancements for platforms that support event-driven behavior.
 
 ---
 
-## Realistic Workflow Example: Complete BTR Usage Scenario
+## Realistic Workflow Example
 
-Let me walk you through a realistic, end-to-end example showing how BTR delivers tangible value in a real development workflow. This demonstrates the complete capture-verify-reuse cycle with actual code and natural conversation flow.
+This example demonstrates the complete BTR cycle: capture, reuse, and ROI.
 
-### Session 1: Initial Implementation - Building Rate Limiting
+### Session 1: Sarah Implements Rate Limiting
 
-**Context:** Sarah is a senior developer working on a Node.js/TypeScript API. Her team needs to add rate limiting to prevent abuse of their public endpoints.
+Sarah builds a Redis-based rate limiter for her Express/TypeScript API. After 45 minutes of implementation and testing, Claude finishes its response. **The Stop hook fires automatically.**
 
-#### Step 1: Developer Works with Claude Code
-
-Sarah opens Claude Code and starts a new session:
-
-**Sarah's Prompt:**
-```
-I need to implement rate limiting for our API endpoints. We're using Express
-and TypeScript. The requirements are:
-- 100 requests per 15 minutes per IP address
-- Different limits for authenticated vs unauthenticated users
-- Should return 429 with Retry-After header when exceeded
-- Store rate limit data in Redis for horizontal scaling
-```
-
-**Claude Code responds and implements:**
-
-```typescript
-// src/middleware/rate-limiter.ts
-import { Request, Response, NextFunction } from 'express';
-import { Redis } from 'ioredis';
-
-interface RateLimitConfig {
-  windowMs: number;
-  maxRequests: number;
-  keyPrefix: string;
-}
-
-class RateLimiter {
-  private redis: Redis;
-
-  constructor(redisClient: Redis) {
-    this.redis = redisClient;
-  }
-
-  createLimiter(config: RateLimitConfig) {
-    return async (req: Request, res: Response, next: NextFunction) => {
-      const identifier = this.getIdentifier(req);
-      const key = `${config.keyPrefix}:${identifier}`;
-
-      try {
-        // Use Redis INCR for atomic counter increment
-        const requests = await this.redis.incr(key);
-
-        // Set expiry on first request in window
-        if (requests === 1) {
-          await this.redis.pexpire(key, config.windowMs);
-        }
-
-        // Get TTL for Retry-After header calculation
-        const ttl = await this.redis.pttl(key);
-
-        // Set rate limit headers
-        res.setHeader('X-RateLimit-Limit', config.maxRequests);
-        res.setHeader('X-RateLimit-Remaining',
-          Math.max(0, config.maxRequests - requests));
-        res.setHeader('X-RateLimit-Reset',
-          new Date(Date.now() + ttl).toISOString());
-
-        if (requests > config.maxRequests) {
-          res.setHeader('Retry-After', Math.ceil(ttl / 1000));
-          return res.status(429).json({
-            error: 'Too many requests',
-            message: 'Rate limit exceeded. Please try again later.',
-            retryAfter: Math.ceil(ttl / 1000)
-          });
-        }
-
-        next();
-      } catch (error) {
-        // Fail open - don't block requests if Redis is down
-        console.error('Rate limiter error:', error);
-        next();
-      }
-    };
-  }
-
-  private getIdentifier(req: Request): string {
-    // Use user ID for authenticated requests, IP for anonymous
-    if (req.user?.id) {
-      return `user:${req.user.id}`;
-    }
-
-    // Handle proxy headers for real IP
-    const forwarded = req.headers['x-forwarded-for'];
-    const ip = forwarded
-      ? (forwarded as string).split(',')[0].trim()
-      : req.socket.remoteAddress;
-
-    return `ip:${ip}`;
-  }
-}
-
-// Export configured rate limiters
-const redis = new Redis(process.env.REDIS_URL);
-const limiter = new RateLimiter(redis);
-
-export const publicApiLimiter = limiter.createLimiter({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  maxRequests: 100,
-  keyPrefix: 'ratelimit:public'
-});
-
-export const authenticatedApiLimiter = limiter.createLimiter({
-  windowMs: 15 * 60 * 1000,
-  maxRequests: 1000, // Higher limit for authenticated users
-  keyPrefix: 'ratelimit:authenticated'
-});
-```
-
-```typescript
-// src/routes/api.ts - Usage example
-import express from 'express';
-import { publicApiLimiter, authenticatedApiLimiter } from '../middleware/rate-limiter';
-import { authMiddleware } from '../middleware/auth';
-
-const router = express.Router();
-
-// Public endpoints - strict limits
-router.get('/public/data', publicApiLimiter, (req, res) => {
-  res.json({ data: 'public data' });
-});
-
-// Authenticated endpoints - generous limits
-router.get('/user/profile',
-  authMiddleware,
-  authenticatedApiLimiter,
-  (req, res) => {
-    res.json({ profile: req.user });
-  }
-);
-
-export default router;
-```
-
-**Sarah tests it:**
-```bash
-# Test the rate limiter
-curl -i http://localhost:3000/api/public/data
-
-HTTP/1.1 200 OK
-X-RateLimit-Limit: 100
-X-RateLimit-Remaining: 99
-X-RateLimit-Reset: 2025-12-27T15:45:00.000Z
-```
-
-**Sarah:** "The Redis-based approach will scale horizontally. Let me test a few edge cases..."
-
-*Sarah runs additional tests, confirms the implementation is solid.*
-
-#### Step 2: Automatic Capture Trigger (The Magic Moment)
-
-After Claude finishes its response confirming the implementation works, **the Stop hook fires automatically**. This is event-driven - no phrase detection needed.
-
-**Behind the scenes:**
 ```
 Stop Hook Flow:
   Claude's response completes
-  ↓
-  Stop hook fires (configured via `btr setup --auto`)
-  ↓
-  LLM evaluates the completed work:
-    - Was a non-trivial problem solved?
-    - Was a reusable pattern established?
-    - Was an architectural decision made?
-  ↓
-  Evaluation result: "Yes - rate limiting pattern worth capturing"
-  ↓
-  Claude offers to save
+  -> Stop hook fires (event-driven, reliable)
+  -> LLM evaluates: "Was this capture-worthy work?"
+  -> Result: Yes - reusable pattern established
+  -> Claude offers to save
 ```
 
-**Claude Code (proactively, triggered by Stop hook evaluation):**
+**Claude (proactively):**
 ```
-I notice we established several valuable patterns in this rate limiting work:
+I notice we established valuable patterns here:
+- Redis-based rate limiting with atomic INCR operations
+- Fail-open error handling
+- Different tiers for authenticated vs anonymous users
 
-✓ Redis-based rate limiting using atomic INCR operations
-✓ Fail-open error handling (don't block traffic if Redis fails)
-✓ Smart identifier selection (user ID vs IP address)
-✓ Proper rate limit headers (X-RateLimit-* and Retry-After)
-✓ Different tiers for authenticated vs anonymous users
-
-This would be valuable to save for future API endpoints. Should I capture this
-pattern to Byterover under "api/rate-limiting"?
-
-This will help ensure consistency when we add rate limiting to other endpoints.
+Should I capture this to Byterover under "api/rate-limiting"?
 ```
 
 **Sarah:** "Yes, save it."
 
-**Claude Code executes the btr-curate skill:**
-```typescript
-// Claude internally runs this command via the skill
-$ btr curate api rate-limiting --content "Redis-based rate limiting
-implementation using atomic INCR operations for distributed systems..."
+```
+Saved to context tree:
+  Domain: api | Topic: rate-limiting
+  Tags: redis, express, middleware, typescript
 ```
 
-**Claude Code confirms:**
-```
-✓ Saved to Byterover context tree
-  Domain: api
-  Topic: rate-limiting
-  Tags: redis, express, middleware, distributed-systems, rate-limiting
-  Language: TypeScript
+**Total capture overhead: 5 seconds.** Sarah was doing the work anyway.
 
-This pattern is now available for future sessions and will be automatically
-retrieved when working on related API middleware tasks.
-```
+### Session 2: Marcus Reuses the Pattern (2 weeks later)
 
-### Session 2: Verification - Checking What Was Saved
+Marcus, a new team member, needs to add rate limiting to the registration endpoint:
 
-Later that day, Sarah wants to verify the pattern was captured correctly. She opens her terminal:
+**Marcus:** "Add rate limiting to POST /api/auth/register - we're getting bot traffic."
 
-```bash
-$ btr list
-```
-
-**Output:**
-```
-Byterover Context Tree
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Domains (3):
-
-📁 api (4 topics)
-   ├─ rate-limiting
-   ├─ error-handling
-   ├─ request-validation
-   └─ response-formatting
-
-📁 auth (2 topics)
-   ├─ jwt-refresh-rotation
-   └─ session-management
-
-📁 database (1 topic)
-   └─ transaction-patterns
-
-Total: 7 contexts across 3 domains
-```
-
-**Sarah wants more details:**
-```bash
-$ btr agent "What rate limiting patterns do we have?"
-```
-
-**Output:**
-```
-🤖 Byterover Agent
-
-Analyzing context tree...
-
-I found one comprehensive rate limiting pattern:
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Pattern: api/rate-limiting
-Created: 2025-12-27
-Language: TypeScript
-Framework: Express.js
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Overview:
-Redis-based rate limiting using atomic INCR operations for horizontally
-scalable API protection. Supports different limits for authenticated vs
-unauthenticated users.
-
-Key Implementation Details:
-
-1. Redis Atomic Operations
-   - Uses INCR for thread-safe counter increments
-   - PEXPIRE sets TTL on first request in window
-   - No race conditions even with multiple servers
-
-2. Intelligent Identifier Strategy
-   - Authenticated: Uses user.id for accurate per-user tracking
-   - Anonymous: Uses IP address with proxy header support
-   - Handles X-Forwarded-For for load balancer scenarios
-
-3. Fail-Open Error Handling
-   - If Redis is unavailable, requests proceed normally
-   - Logs errors but doesn't block traffic
-   - Critical for maintaining uptime during Redis outages
-
-4. Standard Rate Limit Headers
-   - X-RateLimit-Limit: Maximum requests allowed
-   - X-RateLimit-Remaining: Requests left in window
-   - X-RateLimit-Reset: When the window resets (ISO timestamp)
-   - Retry-After: Seconds until client can retry (on 429)
-
-5. Configuration Pattern
-   - Factory function creates configured middleware
-   - Separate limiters for different endpoint tiers
-   - Example: 100/15min public, 1000/15min authenticated
-
-Code Example Available: Yes
-Related Patterns: api/error-handling, api/middleware-patterns
-Dependencies: ioredis, express
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-This pattern has been accessed 0 times since creation.
-```
-
-**Sarah:** "Perfect. Everything's captured correctly."
-
-### Session 3: Future Reuse - The ROI Moment
-
-**Two weeks later...** A different developer, Marcus, joins the team. He's tasked with adding rate limiting to the user registration endpoint, which is being hammered by bots.
-
-Marcus opens Claude Code in a new session:
-
-**Marcus's Prompt:**
-```
-Add rate limiting to the user registration endpoint. It's at POST /api/auth/register
-and we're getting hit by bot traffic. Make it strict - maybe 5 attempts per hour?
-```
-
-#### The Automatic Context Retrieval (Invisible to Marcus)
-
-Before Claude responds, it automatically queries BTR for relevant context:
+Before responding, Claude automatically queries BTR and finds Sarah's pattern. Marcus gets a production-ready solution in 30 seconds:
 
 ```typescript
-// Claude Code internally executes via MCP:
-query_context({
-  query: "rate limiting API endpoints registration authentication",
-  limit: 3
-})
-```
-
-**BTR returns the saved pattern** (all of this happens in milliseconds, transparently):
-
-```json
-{
-  "results": [
-    {
-      "domain": "api",
-      "topic": "rate-limiting",
-      "relevanceScore": 0.94,
-      "content": "...[full pattern details]...",
-      "codeSnippets": ["...[the RateLimiter class]..."]
-    }
-  ]
-}
-```
-
-#### Claude Code's Response (Informed by BTR Context)
-
-**Claude Code:**
-```
-I'll add rate limiting to the registration endpoint using our established Redis-based
-pattern. Since this is a registration endpoint vulnerable to bot attacks, I'll create
-a very strict limiter (5 attempts per hour as you suggested).
-
-This will use the same RateLimiter class we already have, which provides:
-✓ Redis-based distributed rate limiting
-✓ Fail-open error handling
-✓ Proper rate limit headers
-✓ IP-based identification (since users aren't authenticated yet)
-```
-
-**Implementation:**
-
-```typescript
-// src/middleware/rate-limiter.ts - Add new limiter configuration
+// Claude applies the established pattern
 export const registrationLimiter = limiter.createLimiter({
-  windowMs: 60 * 60 * 1000, // 1 hour
+  windowMs: 60 * 60 * 1000,  // 1 hour
   maxRequests: 5,
   keyPrefix: 'ratelimit:registration'
 });
 ```
 
-```typescript
-// src/routes/auth.ts - Apply to registration endpoint
-import express from 'express';
-import { registrationLimiter } from '../middleware/rate-limiter';
-
-const router = express.Router();
-
-router.post('/register',
-  registrationLimiter,  // ← Added strict rate limiting
-  async (req, res) => {
-    try {
-      const { email, password } = req.body;
-
-      // Registration logic...
-      const user = await createUser(email, password);
-
-      res.status(201).json({
-        success: true,
-        userId: user.id
-      });
-    } catch (error) {
-      res.status(400).json({
-        error: 'Registration failed',
-        message: error.message
-      });
-    }
-  }
-);
-
-export default router;
-```
-
-**Claude Code explains:**
-```
-✓ Applied strict rate limiting (5 requests/hour per IP)
-✓ Using existing RateLimiter infrastructure - no new dependencies
-✓ Consistent with team patterns:
-  - Same Redis-based approach
-  - Same fail-open error handling
-  - Same standard rate limit headers
-  - Same identifier strategy (IP-based for unauthenticated)
-
-The rate limiter will:
-- Block bot attacks automatically
-- Return 429 with Retry-After header when exceeded
-- Continue working even if Redis has issues (fail-open)
-- Scale horizontally across multiple servers
-```
-
-#### The Value Delivered
-
 **What Marcus DIDN'T have to do:**
-- Research how to implement rate limiting ❌
-- Choose between Redis, in-memory, or database approaches ❌
-- Figure out atomic operation patterns ❌
-- Design error handling strategy ❌
-- Decide on header format and standards ❌
-- Ask the team "How do we usually do this?" ❌
+- Research rate limiting approaches
+- Design error handling strategy
+- Ask "How do we usually do this?"
 
-**What Marcus DID do:**
-- Stated his requirement ✓
-- Got a consistent, production-ready solution in 30 seconds ✓
+**Time saved:** 2-3 hours. **Consistency:** 100% match with team patterns.
 
-**Time saved:** ~2-3 hours of research, implementation, and review
+### ROI Summary
 
-**Consistency maintained:** The solution matches Sarah's original pattern exactly - same Redis strategy, same error handling, same headers, same configuration approach.
-
-### The Compound Value
-
-Marcus tests the implementation:
-
-```bash
-# Test rate limiting
-for i in {1..6}; do
-  curl -i http://localhost:3000/api/auth/register \
-    -H "Content-Type: application/json" \
-    -d '{"email":"test@example.com","password":"test123"}'
-  echo "---"
-done
 ```
-
-**Responses:**
-```
-# Request 1-5: Success
-HTTP/1.1 201 Created
-X-RateLimit-Limit: 5
-X-RateLimit-Remaining: 4
-X-RateLimit-Reset: 2025-12-27T16:00:00.000Z
-
-# Request 6: Blocked
-HTTP/1.1 429 Too Many Requests
-X-RateLimit-Limit: 5
-X-RateLimit-Remaining: 0
-Retry-After: 3540
-
-{
-  "error": "Too many requests",
-  "message": "Rate limit exceeded. Please try again later.",
-  "retryAfter": 3540
-}
-```
-
-**Marcus:** "That was fast. And it's already handling everything correctly."
-
-Now here's where it compounds - Marcus just verified the pattern works in a new context. This increases the pattern's "confidence score" in BTR's tracking:
-
-```bash
 $ btr stats
-```
 
-**Output:**
-```
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Byterover Usage Statistics
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Total Contexts: 7
-Total Queries: 23
-Contexts Retrieved: 12
-Last Updated: 2025-12-27 14:30:22
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Most Used Patterns
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-1. api/rate-limiting (4 retrievals)
-   ├─ Last used: 2 minutes ago
-   ├─ Created: 14 days ago
-   └─ Estimated time saved: 8-12 hours
-
-2. api/error-handling (3 retrievals)
-   ├─ Last used: 3 days ago
-   ├─ Created: 21 days ago
-   └─ Estimated time saved: 6-9 hours
-
-3. auth/jwt-refresh-rotation (2 retrievals)
-   ├─ Last used: 1 week ago
-   ├─ Created: 28 days ago
-   └─ Estimated time saved: 4-6 hours
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-ROI Summary
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Most Used Patterns:
+1. api/rate-limiting (4 retrievals) - Est. 8-12 hours saved
+2. api/error-handling (3 retrievals) - Est. 6-9 hours saved
 
 Total Estimated Time Saved: 18-27 hours
-Average Time per Context: 2.6-3.9 hours
 Context Reuse Rate: 171% (12 retrievals / 7 contexts)
-
-Contexts are being reused an average of 1.7 times each,
-demonstrating strong pattern consistency across the codebase.
 ```
 
-### Cross-Project Value (The Ultimate ROI)
-
-**Three months later...** Sarah starts a new project - a different microservice in the same company. She needs rate limiting again.
-
-Because BTR context lives in `~/.btr/tree/` (user-level, not project-level), she can pull her patterns into the new project:
-
-```bash
-# In new project directory
-cd ~/projects/notification-service
-
-$ btr query "rate limiting patterns"
-```
-
-**BTR finds the pattern from the old project:**
-```
-Found 1 relevant context:
-
-api/rate-limiting (from previous project)
-- Redis-based distributed rate limiting
-- Production-tested across 4 implementations
-- Last used: 3 months ago in user-service
-- Full implementation available
-```
-
-Sarah can now reuse the same battle-tested pattern across completely different projects. The knowledge compounds across her entire career, not just one codebase.
-
-### Summary: The Complete Value Proposition
-
-**Initial Investment:**
-- Sarah spends 45 minutes implementing rate limiting (she was doing this anyway)
-- Claude suggests capture, Sarah says "yes" (5 seconds)
-- **Total overhead: 5 seconds**
-
-**Return on Investment:**
-
-1. **Immediate Reuse** (Marcus, 2 weeks later)
-   - Time saved: 2-3 hours
-   - Consistency: 100% (identical pattern)
-   - Code quality: Production-ready immediately
-
-2. **Continued Reuse** (Team, over 3 months)
-   - 4 total implementations using the same pattern
-   - Estimated total time saved: 8-12 hours
-   - Zero bugs from inconsistent implementations
-
-3. **Cross-Project Value** (Sarah, new project)
-   - Pattern available immediately in new context
-   - No "how did we do this before?" searching
-   - Knowledge portable across entire career
-
-**The Compounding Effect:**
-
-Every time someone uses the pattern, it gets stronger:
-- Usage statistics show which patterns are valuable
-- Multiple implementations validate the approach
-- Team consistency improves automatically
-- New team members onboard faster
-- Technical debt from "everyone does it differently" eliminated
-
-This is how BTR turns individual problem-solving into organizational knowledge that compounds over time, with essentially zero friction.
+**The math:** 5 seconds to capture, hours saved per reuse, knowledge compounds across sessions, team members, and projects. This is how BTR turns individual problem-solving into organizational knowledge with zero friction.
