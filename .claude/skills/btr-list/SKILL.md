@@ -1,10 +1,26 @@
 ---
-name: byterover-list
-description: Browse and visualize the BTR context tree structure, showing all domains and topics. Use when the user asks "what contexts do we have", "show all domains", "list topics in auth", or wants to explore available knowledge.
+name: btr-list
+description: Browse LOCAL BTR context tree (NOT ByteRover/brv). Use when the user asks "what contexts do we have", "show all domains", "list topics in auth", "list BTR contexts", "show BTR domains", "browse BTR", or wants to explore available knowledge.
 allowed-tools: Read, Glob, Bash
 ---
 
 # BTR List
+
+## ⚠️ CRITICAL: BTR ≠ ByteRover
+
+**This skill uses `btr` (local context tree), NOT `brv` (ByteRover CLI).**
+
+| Command | Tool | Syntax |
+|---------|------|--------|
+| ✓ CORRECT | `btr` | `btr query "search term"` / `btr list` / `btr stats` |
+| ✗ WRONG | `brv` | Different tool, different syntax, requires auth |
+
+**PREFER MCP tools when available:**
+- `mcp__btr__query_context` - For searching
+- `mcp__btr__list_contexts` - For browsing
+- `mcp__btr__get_stats` - For statistics
+
+Only use Bash `btr` commands if MCP tools are unavailable.
 
 Browse and visualize the context tree structure.
 

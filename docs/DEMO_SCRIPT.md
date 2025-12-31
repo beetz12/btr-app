@@ -1,7 +1,7 @@
 # BTR Demo Video Script
 ## ByteRover Interview Assignment Presentation
 
-**Total Runtime:** 4 minutes 15 seconds
+**Total Runtime:** 4 minutes 20 seconds
 **Format:** Screen recording with voiceover
 **Audience:** ByteRover engineering team / hiring managers
 
@@ -147,7 +147,7 @@ Would you like me to save this?
 
 ### Script
 
-> "Notice: I didn't ask Claude to document this. The byterover-capture Skill detected a confirmed implementation and proactively offered to save it.
+> "Notice: I didn't ask Claude to document this. The btr-capture Skill detected a confirmed implementation and proactively offered to save it.
 >
 > This is agent-mediated capture—the AI handles the cognitive overhead of deciding what's worth preserving."
 
@@ -299,11 +299,11 @@ btr setup --auto
 ```
 ✓ Detected Claude Code
 ✓ Installed 5 Skills to .claude/skills/
-  - byterover-capture (proactive context capture)
-  - byterover-query (natural language search)
-  - byterover-curate (add contexts with AI metadata)
-  - byterover-list (browse tree structure)
-  - byterover-stats (usage analytics)
+  - btr-capture (proactive context capture)
+  - btr-query (natural language search)
+  - btr-curate (add contexts with AI metadata)
+  - btr-list (browse tree structure)
+  - btr-stats (usage analytics)
 
 ✓ Detected Cursor
 ✓ Configured MCP server in ~/.cursor/mcp.json
@@ -369,16 +369,28 @@ Most Used Tags
 ---
 
 ## SECTION 8: CLOSING
-**[4:05 - 4:15] - 10 seconds**
+**[4:05 - 4:20] - 15 seconds**
 
 ### Visual
-Return to clean terminal, then show GitHub URL.
+Return to clean terminal, then show comparison slide.
 
 ### Script
 
-> "BTR implements ByteRover 3.0's CLI model—`btr query` and `btr curate` work exactly like `brv` commands. What we add are Claude Code Skills for proactive capture, MCP tools for Cursor, and an AI agent for natural language queries.
+> "BTR is a strict superset of ByteRover 3.0. Our CLI commands—`btr query`, `btr curate`—work exactly like `brv` commands. Any workflow that works with ByteRover works with BTR.
+>
+> But here's what pure CLI can't do: proactive capture. Claude detected our pattern was valuable and offered to save it. That's agent-mediated capture—the AI handles the cognitive overhead. Pure CLI can only respond when called. Skills can instruct the AI *when* to act, not just *how* to act.
 >
 > Context intelligence that compounds, with zero friction."
+
+### Visual
+Show quick comparison:
+```
+ByteRover 3.0 (CLI)    BTR (CLI + Skills)
+─────────────────      ─────────────────
+✓ Universal            ✓ Universal
+✓ Simple               ✓ Simple
+✗ Reactive only        ✓ PROACTIVE capture
+```
 
 ### Visual
 GitHub URL appears:
@@ -417,7 +429,7 @@ github.com/[your-username]/btr-cli
 | Cross-Session Reuse | 0:45 | 3:15 |
 | Cross-Platform | 0:30 | 3:45 |
 | ROI Stats | 0:20 | 4:05 |
-| Closing | 0:10 | 4:15 |
+| Closing (w/ differentiation) | 0:15 | 4:20 |
 
 ### Key Moments to Emphasize
 1. **[1:30]** The proactive trigger - pause before Claude's response
@@ -459,11 +471,41 @@ Throughout the demo, these points should come through clearly:
 
 ---
 
+## COMPETITIVE DIFFERENTIATION: BTR vs ByteRover 3.0
+
+**Why ByteRover 3.0 moved to pure CLI:**
+- MCP schemas bloat context windows (26%+ for multiple servers)
+- CLI is universal—any agent with Bash can use it
+- Elegant simplification for production
+
+**Why our approach is a STRICT SUPERSET:**
+
+| Capability | ByteRover 3.0 | BTR |
+|------------|---------------|-----|
+| CLI commands | `brv query/curate` | `btr query/curate` (identical) |
+| Any bash agent | ✓ | ✓ |
+| **Proactive capture** | **Impossible** | **✓ via Skills** |
+| Tool discovery | Agent must know | MCP auto-discovery |
+| Type safety | None | Zod schemas |
+
+**The killer talking point:**
+
+> "ByteRover 3.0's pure CLI is elegant but **reactive**—users must remember to save patterns. BTR adds **proactive** capture via Skills: Claude detects 'That works!' and offers to save. This agent-mediated behavior is **impossible with pure CLI**—there's no mechanism for a bash command to instruct an AI to proactively offer something."
+
+**For the interview:**
+
+1. "We support the ByteRover 3.0 model completely—`btr query` equals `brv query`"
+2. "We ADD proactive capture that pure CLI cannot achieve"
+3. "It's a strict superset, not a departure"
+4. "The brv/btr disambiguation we solved shows understanding of how AI agents discover tools"
+
+---
+
 ## POST-RECORDING CHECKLIST
 
 - [ ] Verify all commands executed correctly in recording
 - [ ] Check audio levels are consistent
 - [ ] Confirm GitHub URL is visible and correct
-- [ ] Total runtime is between 3:30 and 4:30
+- [ ] Total runtime is between 3:30 and 4:30 (target: 4:20)
 - [ ] Export at 1080p minimum
 - [ ] Test playback on different devices

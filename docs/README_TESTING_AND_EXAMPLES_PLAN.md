@@ -264,7 +264,7 @@ This will help with future auth implementations."
 **Test This Yourself**:
 1. Have Claude Code help you set up next-auth v5 in any Next.js project
 2. When it works, say "That works perfectly!"
-3. The byterover-capture skill should trigger and ask to save
+3. The btr-capture skill should trigger and ask to save
 
 ### Example 5: Turborepo Setup (Triggers Proactive Capture)
 
@@ -343,7 +343,7 @@ btr stats
 1. Start a coding session with Claude Code
 2. Solve any non-trivial problem (auth setup, API design, etc.)
 3. When it works, say "Perfect, that works!"
-4. The byterover-capture skill should ask: "Should I save this to BTR?"
+4. The btr-capture skill should ask: "Save to BTR?"
 5. Say "Yes" and verify with `btr list`
 ```
 

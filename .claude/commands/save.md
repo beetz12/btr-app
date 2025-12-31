@@ -42,8 +42,8 @@ Use `UPPERCASE_WITH_UNDERSCORES.md` format with type prefix:
 → Saves to: /Users/dave/Work/byterover-app/docs/plans/FEATURE_CONTEXT_SEARCH.md
 
 # Skill specification
-/save SKILL_BYTEROVER_CAPTURE
-→ Saves to: /Users/dave/Work/byterover-app/docs/skills/SKILL_BYTEROVER_CAPTURE.md
+/save SKILL_BTR_CAPTURE
+→ Saves to: /Users/dave/Work/byterover-app/docs/skills/SKILL_BTR_CAPTURE.md
 
 # MCP tool design
 /save MCP_TOOL_QUERY_CONTEXT
@@ -154,7 +154,7 @@ mcp__byterover__tool_name
 ## SKILL.md Structure
 ```yaml
 ---
-name: byterover-[name]
+name: btr-[name]
 description: [One-line description]
 allowed-tools: [Tools]
 ---

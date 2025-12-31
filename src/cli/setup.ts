@@ -33,6 +33,12 @@ interface SetupOptions {
   noClaude?: boolean;
   noClaudeDesktop?: boolean;
   noSkills?: boolean;
+  noHooks?: boolean;
+}
+
+interface ClaudeSettings {
+  hooks?: Record<string, unknown[]>;
+  [key: string]: unknown;
 }
 
 interface McpConfig {
@@ -114,6 +120,21 @@ function getSkillsSourcePath(): string {
  */
 function getSkillsDestPath(): string {
   return join(process.cwd(), '.claude', 'skills');
+}
+
+/**
+ * Gets the settings source path (bundled with byterover).
+ */
+function getSettingsSourcePath(): string {
+  // __dirname equivalent for ESM - go up from dist/cli to find .claude/settings.json
+  return join(__dirname, '..', '..', '.claude', 'settings.json');
+}
+
+/**
+ * Gets the project settings destination path (current project).
+ */
+function getProjectSettingsPath(): string {
+  return join(process.cwd(), '.claude', 'settings.json');
 }
 
 // ============================================================================
@@ -354,6 +375,126 @@ function installSkills(dryRun: boolean): SetupResult {
 }
 
 // ============================================================================
+// Hooks Installation
+// ============================================================================
+
+/**
+ * Reads source settings.json (bundled with BTR).
+ */
+function readSourceSettings(): ClaudeSettings | null {
+  try {
+    const srcPath = getSettingsSourcePath();
+    if (exists(srcPath)) {
+      const content = readFileSync(srcPath, 'utf-8');
+      return JSON.parse(content) as ClaudeSettings;
+    }
+  } catch {
+    // Source settings not available
+  }
+  return null;
+}
+
+/**
+ * Reads existing project settings.json.
+ */
+function readProjectSettings(settingsPath: string): ClaudeSettings {
+  try {
+    if (exists(settingsPath)) {
+      const content = readFileSync(settingsPath, 'utf-8');
+      return JSON.parse(content) as ClaudeSettings;
+    }
+  } catch {
+    // If parsing fails, we'll start fresh
+    warn(`Could not parse existing settings at ${settingsPath}, will create new config`);
+  }
+  return {};
+}
+
+/**
+ * Merges BTR hooks into existing settings, preserving other settings.
+ */
+function mergeSettings(existing: ClaudeSettings, source: ClaudeSettings): ClaudeSettings {
+  const merged = { ...existing };
+
+  // Merge hooks - BTR hooks are additive
+  if (source.hooks) {
+    merged.hooks = merged.hooks || {};
+    for (const [eventName, hooks] of Object.entries(source.hooks)) {
+      // For Stop hooks, we replace (only want one BTR Stop hook)
+      // For other hooks, we could merge, but for now we just set them
+      merged.hooks[eventName] = hooks;
+    }
+  }
+
+  return merged;
+}
+
+/**
+ * Installs Claude Code hooks configuration to the current project.
+ */
+function installHooksConfig(dryRun: boolean): SetupResult {
+  try {
+    const srcSettings = readSourceSettings();
+    const destPath = getProjectSettingsPath();
+
+    if (!srcSettings || !srcSettings.hooks) {
+      return {
+        name: 'Claude Code Hooks',
+        status: 'skipped',
+        message: 'No hooks configuration found in BTR package',
+      };
+    }
+
+    const existingSettings = readProjectSettings(destPath);
+    const mergedSettings = mergeSettings(existingSettings, srcSettings);
+
+    // Check if hooks are already configured (same content)
+    if (
+      existingSettings.hooks &&
+      JSON.stringify(existingSettings.hooks) === JSON.stringify(mergedSettings.hooks)
+    ) {
+      return {
+        name: 'Claude Code Hooks',
+        status: 'skipped',
+        message: 'BTR hooks already configured',
+      };
+    }
+
+    if (dryRun) {
+      const hookCount = Object.keys(srcSettings.hooks).length;
+      return {
+        name: 'Claude Code Hooks',
+        status: 'success',
+        message: `Would install ${hookCount} hook(s) to ${destPath}`,
+      };
+    }
+
+    // Ensure .claude directory exists
+    const destDir = dirname(destPath);
+    if (!exists(destDir)) {
+      mkdirSync(destDir, { recursive: true });
+    }
+
+    // Write merged settings
+    writeFileSync(destPath, JSON.stringify(mergedSettings, null, 2), 'utf-8');
+
+    const hookCount = Object.keys(srcSettings.hooks).length;
+    return {
+      name: 'Claude Code Hooks',
+      status: 'success',
+      message: `Installed ${hookCount} hook(s) to ${destPath}`,
+    };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    return {
+      name: 'Claude Code Hooks',
+      status: 'error',
+      message: `Failed to install hooks: ${message}`,
+    };
+  }
+}
+
+// ============================================================================
 // Setup Handler
 // ============================================================================
 
@@ -413,6 +554,9 @@ async function setupHandler(options: SetupOptions): Promise<void> {
     }
     if (!options.noSkills) {
       actions.push('Install Claude Code Skills');
+    }
+    if (!options.noHooks) {
+      actions.push('Install Claude Code Hooks (proactive capture)');
     }
 
     if (actions.length === 0) {
@@ -482,6 +626,12 @@ async function setupHandler(options: SetupOptions): Promise<void> {
     results.push(result);
   }
 
+  // Install hooks
+  if (!options.noHooks) {
+    const result = installHooksConfig(options.dryRun || false);
+    results.push(result);
+  }
+
   // Print results
   console.log(chalk.bold('Results:'));
   for (const result of results) {
@@ -530,6 +680,7 @@ export function createSetupCommand(): Command {
     .option('--no-claude', 'Skip Claude Code configuration')
     .option('--no-claude-desktop', 'Skip Claude Desktop configuration')
     .option('--no-skills', 'Skip Claude Code skills installation')
+    .option('--no-hooks', 'Skip Claude Code hooks installation')
     .addHelpText('after', `
 ${chalk.bold('Examples:')}
 
@@ -547,6 +698,9 @@ ${chalk.bold('Examples:')}
 
   ${chalk.dim('# Configure only Claude Code')}
   $ btr setup --no-cursor --no-claude-desktop --no-skills
+
+  ${chalk.dim('# Skip hooks installation')}
+  $ btr setup --auto --no-hooks
 
 ${chalk.bold('Configuration Paths:')}
 
@@ -579,6 +733,14 @@ ${chalk.bold('MCP Configuration Added:')}
       }
     }
   ${chalk.dim('}')}
+
+${chalk.bold('Claude Code Hooks:')}
+
+  BTR installs a Stop hook that enables proactive context capture.
+  After Claude finishes implementing a pattern, it will offer to save
+  valuable context to BTR for future reuse.
+
+  ${chalk.dim('Hook location: .claude/settings.json')}
 
 ${chalk.bold('Manual Claude Code Setup:')}
 

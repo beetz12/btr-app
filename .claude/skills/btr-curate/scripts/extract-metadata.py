@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Byterover Metadata Extraction Script
+BTR Metadata Extraction Script
 
 This script analyzes content and extracts relevant metadata including:
 - Suggested domain
@@ -200,7 +200,7 @@ def extract_metadata(content: str) -> Dict:
 
 def main():
     parser = argparse.ArgumentParser(
-        description='Extract metadata from content for Byterover curation'
+        description='Extract metadata from content for BTR curation'
     )
     parser.add_argument(
         '--content',
@@ -255,7 +255,7 @@ def main():
     if args.format == 'json':
         print(json.dumps(metadata, indent=2))
     else:
-        print("Byterover Metadata Extraction Results")
+        print("BTR Metadata Extraction Results")
         print("=" * 40)
         print(f"Suggested Domain: {metadata['domain']['suggested']} (confidence: {metadata['domain']['confidence']})")
         print(f"Suggested Topic:  {metadata['topic']}")
@@ -265,7 +265,7 @@ def main():
         print()
         print("Suggested Command:")
         tags_str = ','.join(metadata['tags']) if metadata['tags'] else 'add-tags-here'
-        print(f"  byterover curate {metadata['domain']['suggested']} {metadata['topic']} --content \"...\" --tags {tags_str}")
+        print(f"  btr curate {metadata['domain']['suggested']} {metadata['topic']} --content \"...\" --tags {tags_str}")
 
 
 if __name__ == '__main__':

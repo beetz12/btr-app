@@ -87,11 +87,11 @@ Phase 4: Deployment & Handoff
 ├── .claude/
 │   ├── sessions/                   # Deep work checkpoints
 │   └── skills/                     # Claude Code skills
-│       ├── byterover-capture/
-│       ├── byterover-query/
-│       ├── byterover-list/
-│       ├── byterover-curate/
-│       └── byterover-stats/
+│       ├── btr-capture/
+│       ├── btr-query/
+│       ├── btr-list/
+│       ├── btr-curate/
+│       └── btr-stats/
 ├── tests/                          # Vitest tests
 ├── docs/                           # Documentation
 ├── package.json
@@ -192,7 +192,7 @@ mkdir -p /Users/dave/Work/byterover-app/.claude/sessions/
 ## Artifacts Generated
 - Session log: /Users/dave/Work/byterover-app/.claude/sessions/[this-file]
 - Test files: /Users/dave/Work/byterover-app/tests/[test-files]
-- Skills: /Users/dave/Work/byterover-app/.claude/skills/[skill-name]/
+- Skills: /Users/dave/Work/byterover-app/.claude/skills/btr-[skill-name]/
 ```
 
 ## Quality Gates

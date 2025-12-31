@@ -46,7 +46,7 @@ So we built a multi-integration architecture that uses different technical appro
 
 ### The Three Integration Methods
 
-**For Claude Code, we implemented Agent Skills** - these are special capabilities defined in `.claude/skills/` directories that Claude Code automatically discovers. What's powerful about skills is they can include proactive instructions. For example, our `byterover-capture` skill has a section that says "After ANY of these events (user confirms code works, bug was fixed, architecture decision made), ASK the user if they want to save the context." This is true agent-mediated behavior - Claude proactively suggests captures without the user having to remember to do it.
+**For Claude Code, we implemented Agent Skills** - these are special capabilities defined in `.claude/skills/` directories that Claude Code automatically discovers. What's powerful about skills is they can include proactive instructions. For example, our `btr-capture` skill has a section that says "After ANY of these events (user confirms code works, bug was fixed, architecture decision made), ASK the user if they want to save the context." This is true agent-mediated behavior - Claude proactively suggests captures without the user having to remember to do it.
 
 Here's what the proactive instructions look like:
 
@@ -89,7 +89,7 @@ You can run `--dry-run` to preview changes, or `--auto` for non-interactive setu
 
 ### Shared Data Architecture
 
-Here's what makes this powerful: **all three integration methods share the same data**. The context tree lives in `~/.btr/tree/`, and whether you run `btr query "auth patterns"` from the terminal, use the `query_context` MCP tool in Cursor, or trigger the `byterover-query` skill in Claude Code, you're searching the exact same knowledge base.
+Here's what makes this powerful: **all three integration methods share the same data**. The context tree lives in `~/.btr/tree/`, and whether you run `btr query "auth patterns"` from the terminal, use the `query_context` MCP tool in Cursor, or trigger the `btr-query` skill in Claude Code, you're searching the exact same knowledge base.
 
 This means a pattern you captured in Claude Code is immediately available when you switch to Cursor. Context is portable across tools, which is what I was missing when I wrote in the Q1 answer about wanting my Claude Code skills to work in other tools.
 
@@ -105,17 +105,77 @@ And critically, `btr setup` means developers don't configure anything manually. 
 
 ### Reflection on ByteRover 3.0
 
-After completing this implementation, ByteRover 3.0 was released with a pure CLI approach—agents call bash commands directly (`brv query`, `brv curate`) rather than using MCP servers. This is an elegant simplification for production: one unified interface that works with any agent that can shell out.
+After completing this implementation, ByteRover 3.0 was released with a pure CLI approach—agents call bash commands directly (`brv query`, `brv curate`) rather than using MCP servers. This represents an elegant architectural decision worth analyzing in depth.
 
-Our multi-integration architecture actually supports this same model—our CLI commands (`btr query`, `btr curate`) work identically to ByteRover 3.0's approach. Any agent that can execute bash commands can use BTR exactly as they would use the production ByteRover.
+#### Why ByteRover Moved Away from MCP
 
-The additional MCP and Skills layers we implemented demonstrate platform-specific optimization:
+ByteRover 3.0 abandoned MCP because **MCP schemas bloat context windows significantly**. With multiple MCP servers configured, tool descriptions can consume 26%+ of the available context window before any actual work begins. Their solution: any agent with Bash can call `brv query`, `brv curate`. No MCP overhead, no schema bloat, universal compatibility.
 
-- **Skills** enable proactive capture that pure bash cannot achieve—the AI detects valuable patterns and offers to save them without user prompting
-- **MCP** provides structured tool interfaces with schema validation for platforms that support it
-- **CLI** provides universal access, exactly like ByteRover 3.0
+This is elegant for **reactive retrieval**—when a user knows they need context and explicitly asks for it.
 
-This shows we understand both approaches: the production simplicity of unified CLI, and the enhanced capabilities possible through platform-native integrations. The right choice depends on context—and our implementation supports all three.
+#### BTR as a Strict Superset
+
+Our BTR implementation provides full CLI compatibility **plus** enhanced capabilities:
+
+- `btr query` works exactly like `brv query`—identical arguments, identical behavior
+- `btr curate` works exactly like `brv curate`—any bash-capable agent can use it
+- **BUT** we add proactive capture via Claude Code Skills that pure CLI cannot achieve
+
+This means BTR supports the ByteRover 3.0 model completely. Any workflow that works with `brv` works identically with `btr`.
+
+#### The Killer Feature: Proactive vs Reactive Capture
+
+Here's the fundamental architectural difference:
+
+```
+Pure CLI (ByteRover 3.0 approach):
+  User finishes solving problem
+  User must REMEMBER to run `brv curate`
+  User must decide what to capture and how to tag it
+  → Reactive, user-driven, relies on user discipline
+
+BTR with Skills:
+  User finishes solving problem
+  Claude detects "That works!" or "Perfect!"
+  Claude OFFERS to save: "Should I capture this pattern?"
+  User says "yes" → Done
+  → Agent-mediated, proactive, friction approaches zero
+```
+
+**This proactive behavior is impossible with pure CLI.** There is no mechanism for a bash command to instruct an AI to monitor conversation flow and proactively offer something. The CLI can only respond when called—it cannot initiate. Skills can include instructions that tell Claude *when* to act, not just *how* to act.
+
+#### Technical Comparison
+
+| Capability | ByteRover 3.0 (CLI Only) | BTR (CLI + MCP + Skills) |
+|------------|---------------------------|--------------------------|
+| Basic query/curate | ✓ | ✓ |
+| Universal agent compatibility | ✓ (any bash agent) | ✓ (any bash agent) |
+| Setup complexity | Very simple | Simple (`btr setup --auto`) |
+| Context window overhead | None | Minimal (MCP optional) |
+| **Proactive capture** | **Impossible** | **✓ Skills enable this** |
+| Tool discovery | Agent must know commands | MCP tools auto-appear |
+| Type safety/validation | None | Zod schemas (MCP) |
+| Platform optimization | No | Yes (Skills, .cursorrules) |
+
+#### Why This Matters
+
+The difference between reactive and proactive capture has profound implications:
+
+**Reactive (CLI-only):** Success depends on user discipline. Users must remember to capture, recognize what's worth capturing, and context-switch from implementation to documentation. In practice, most valuable patterns are never captured because the moment passes.
+
+**Proactive (Skills-enabled):** Success is automatic. The AI recognizes valuable moments, suggests capture, handles the details. Users stay in flow. Capture happens as a natural byproduct of work.
+
+This is why I advocated in Question 1 for "agent-mediated, not user-driven" capture. Pure CLI, however elegant, leaves the burden on users. Skills shift that burden to the AI where it belongs.
+
+#### Interview Talking Points
+
+1. **"ByteRover 3.0's pure CLI is elegant but inherently reactive."** Users must remember to save patterns. In practice, most valuable patterns are lost.
+
+2. **"BTR adds proactive capture via Skills—agent-mediated capture that pure CLI fundamentally cannot achieve."** When Claude detects "That works!", it offers to save. There's no mechanism for a bash command to initiate this.
+
+3. **"We provide full CLI compatibility—`btr query` equals `brv query`—PLUS enhanced capabilities."** It's a strict superset, not a departure.
+
+4. **"The brv/btr disambiguation we solved demonstrates understanding of AI tool discovery."** We added explicit "use `btr` NOT `brv`" instructions to Skills because AI agents use description matching. This consideration—how AI agents actually discover and select tools—is essential for building developer tools in the AI era.
 
 ---
 
@@ -200,7 +260,7 @@ btr setup --dry-run   # Preview changes first
 
 Rather than forcing users to manually edit JSON config files, I built automatic setup that handles everything. The `btr setup` command detects which IDEs are installed and configures them appropriately.
 
-For Claude Code, I created five skills in `.claude/skills/`: `byterover-capture` for proactive capture, `byterover-query` for natural language search, `byterover-curate` for AI-powered metadata extraction, `byterover-list` to browse contexts, and `byterover-stats` for analytics. The capture skill has explicit "PROACTIVE BEHAVIOR" instructions that make Claude offer to save patterns automatically after confirmed implementations—this is the agent-mediated capture I described in my earlier answers.
+For Claude Code, I created five skills in `.claude/skills/`: `btr-capture` for proactive capture, `btr-query` for natural language search, `btr-curate` for AI-powered metadata extraction, `btr-list` to browse contexts, and `btr-stats` for analytics. The capture skill has explicit "PROACTIVE BEHAVIOR" instructions that make Claude offer to save patterns automatically after confirmed implementations—this is the agent-mediated capture I described in my earlier answers.
 
 For Cursor, there's a `.cursorrules` file that implements a context protocol guiding when to search for context and when to suggest saving. Combined with the MCP server, this gives Cursor users a similar experience.
 
@@ -245,11 +305,15 @@ The result is a system that feels natural to use. It captures context as you wor
 ### Summary
 
 This prototype demonstrates a complete context intelligence system that:
-- Satisfies all assignment requirements (context capture agent, CLI, TypeScript, IDE integration)
-- Works exactly like ByteRover 3.0's CLI model (`btr query` = `brv query`)
-- Adds proactive capture via Claude Code Skills (agent-mediated, not user-driven)
-- Provides structured MCP tools for platforms that benefit from them
-- Includes 122 passing tests validating the implementation
+
+1. **Satisfies all assignment requirements** - Context capture agent, CLI, TypeScript, IDE integration
+2. **CLI-compatible with ByteRover 3.0** - `btr query` = `brv query`, identical interface
+3. **A strict superset** - Everything ByteRover 3.0 can do, plus enhanced capabilities
+4. **Proactive capture via Skills** - Agent-mediated, not user-driven (the key differentiator that pure CLI cannot achieve)
+5. **Structured MCP tools** - For platforms that benefit from schema validation and tool discovery
+6. **Production-ready** - 122 passing tests validating the implementation
+
+**The core insight:** ByteRover 3.0 optimized for simplicity by removing MCP. We preserve that simplicity (our CLI works identically) while **layering** proactive capabilities for platforms that support them. It's additive enhancement, not alternative architecture.
 
 ---
 
@@ -429,7 +493,7 @@ This will help ensure consistency when we add rate limiting to other endpoints.
 
 **Sarah:** "Yes, save it."
 
-**Claude Code executes the byterover-capture skill:**
+**Claude Code executes the btr-capture skill:**
 ```typescript
 // Claude internally runs this command via the skill
 $ btr curate api rate-limiting --content "Redis-based rate limiting

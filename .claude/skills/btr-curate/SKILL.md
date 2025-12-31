@@ -1,12 +1,41 @@
 ---
-name: byterover-curate
-description: Add or update context in the BTR tree with AI-powered metadata extraction. Use when the user wants to "add to context tree", "store this in byterover", or needs to organize knowledge with intelligent tagging.
+name: btr-curate
+description: Add context to LOCAL BTR tree (NOT ByteRover/brv). Use `btr` CLI or `mcp__btr__*` MCP tools. Add or update context in the BTR tree with AI-powered metadata extraction. Use when the user wants to "add to context tree", "store this in BTR", "curate to BTR", or needs to organize knowledge with intelligent tagging.
 allowed-tools: Read, Write, Bash
 ---
 
 # BTR Curate
 
+## ⚠️ CRITICAL: BTR ≠ ByteRover
+
+**This skill uses `btr` (local context tree), NOT `brv` (ByteRover CLI).**
+
+| Command | Tool | Syntax |
+|---------|------|--------|
+| ✓ CORRECT | `btr` | `btr curate <domain> <topic> --content "..."` |
+| ✗ WRONG | `brv` | Different tool, different syntax, requires auth |
+
+**PREFER MCP tools when available:**
+- `mcp__btr__curate_context` - Structured, type-safe
+- `mcp__btr__query_context` - Validated search
+
+Only use Bash `btr` commands if MCP tools are unavailable.
+
 Add or update context with intelligent metadata extraction.
+
+## Preferred Method
+
+1. **FIRST**: Use MCP tools if available
+   ```
+   mcp__btr__curate_context(domain="auth", topic="jwt-flow", content="...", tags=["security"])
+   ```
+
+2. **FALLBACK**: Use `btr` CLI via Bash
+   ```bash
+   btr curate auth jwt-flow --content "..." --tags security
+   ```
+
+3. **NEVER**: Use `brv` (different product entirely)
 
 ## Quick Start
 

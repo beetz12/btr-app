@@ -1,15 +1,32 @@
 ---
-name: byterover-capture
+name: btr-capture
 description: |
+  Save to LOCAL BTR context tree (NOT ByteRover/brv).
+
   Capture code snippets, patterns, and context from the current conversation and store them in the BTR context tree.
 
   PROACTIVE TRIGGER: Automatically suggest saving when the user confirms something works ("That works!", "Perfect!", "It's working now", "Thanks, that fixed it!"), after fixing a bug, making an architecture decision, establishing a pattern, or solving a complex problem.
 
-  Also use when the user explicitly says "save this", "remember this pattern", or "capture this context".
+  Also use when the user explicitly says "save this", "remember this pattern", "capture this context", "save to BTR", "save this to BTR", or "add to BTR".
 allowed-tools: Read, Write, Bash
 ---
 
 # BTR Capture
+
+## ⚠️ CRITICAL: BTR ≠ ByteRover
+
+**This skill uses `btr` (local context tree), NOT `brv` (ByteRover CLI).**
+
+| Command | Tool | Syntax |
+|---------|------|--------|
+| ✓ CORRECT | `btr` | `btr curate <domain> <topic> --content "..."` |
+| ✗ WRONG | `brv` | Different tool, different syntax, requires auth |
+
+**PREFER MCP tools when available:**
+- `mcp__btr__curate_context` - Structured, type-safe
+- `mcp__btr__query_context` - Validated search
+
+Only use Bash `btr` commands if MCP tools are unavailable.
 
 Capture and store valuable context for future retrieval.
 
@@ -34,14 +51,12 @@ After ANY of these events, ASK the user if they want to save the context:
 User: "That fixed the authentication issue, thanks!"
 
 Claude: "Great! The JWT refresh token rotation pattern we implemented
-could be valuable for future auth work. Should I save this to BTR?
+could be valuable for future auth work. Save to BTR?
 
 I'd capture:
 - Domain: auth
 - Topic: jwt-refresh-rotation
-- Key details: The rotation logic, error handling, and token invalidation
-
-Would you like me to save this?"
+- Key details: The rotation logic, error handling, and token invalidation"
 ```
 
 ### Proactive Check-In
@@ -50,6 +65,20 @@ Every 10-15 messages during active development, consider:
 - Have we established patterns worth preserving?
 - Did we make decisions that should be documented?
 - Is there context that would help future sessions?
+
+## Preferred Method
+
+1. **FIRST**: Use MCP tools if available
+   ```
+   mcp__btr__curate_context(domain="auth", topic="jwt-flow", content="...", tags=["security"])
+   ```
+
+2. **FALLBACK**: Use `btr` CLI via Bash
+   ```bash
+   btr curate auth jwt-flow --content "..." --tags security
+   ```
+
+3. **NEVER**: Use `brv` (different product entirely)
 
 ## Quick Start
 

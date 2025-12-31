@@ -10,12 +10,13 @@
 
 1. [Overview](#overview)
 2. [Quick Start](#quick-start)
-3. [Integration Methods](#integration-methods)
-4. [Terminal Integration](#terminal-integration)
-5. [Cursor Integration](#cursor-integration)
-6. [Claude Code Integration](#claude-code-integration)
-7. [Data Architecture](#data-architecture)
-8. [Troubleshooting](#troubleshooting)
+3. [Cross-Project Context Sharing](#cross-project-context-sharing)
+4. [Integration Methods](#integration-methods)
+5. [Terminal Integration](#terminal-integration)
+6. [Cursor Integration](#cursor-integration)
+7. [Claude Code Integration](#claude-code-integration)
+8. [Data Architecture](#data-architecture)
+9. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -29,7 +30,7 @@ BTR provides three integration methods that all share the same underlying data s
 | MCP Server | Cursor, Claude Desktop | Model Context Protocol | IDE-integrated AI assistance |
 | Skills | Claude Code | SKILL.md files | Proactive context capture |
 
-**Key Insight**: All methods read from and write to the same location (`~/.btr/tree/`), ensuring your context is available regardless of how you access it.
+**Key Insight**: All methods read from and write to the same location (`~/.btr/tree/` in your home directory), ensuring your context is **global and shared across all your projects**.
 
 ---
 
@@ -57,6 +58,31 @@ btr curate auth jwt-flow --content "Our JWT implementation uses..."
 # Query it back
 btr query "authentication"
 ```
+
+---
+
+## Cross-Project Context Sharing
+
+BTR contexts are **global and shared across all your projects**. The context tree lives at `~/.btr/tree/` (your home directory), not inside any specific project.
+
+| Scenario | What Happens |
+|----------|--------------|
+| Save pattern in Project A | Instantly available in Project B, C, D... |
+| Clone a new Project X | Immediate access to all previously saved patterns |
+| Switch between projects | Same knowledge base, no re-setup needed |
+
+**Example:**
+```bash
+# Project A (Next.js frontend)
+cd ~/projects/frontend
+btr curate auth nextauth-setup --content "..." --tags nextauth,jwt
+
+# Project B (Express backend) - pattern is already available!
+cd ~/projects/backend
+btr query "authentication"  # Finds the pattern from Project A
+```
+
+**Note:** While contexts are global, Skills (Claude's proactive capture) need to be installed per-project with `btr setup --auto`.
 
 ---
 
@@ -102,11 +128,11 @@ btr serve
 Skills provide proactive context capture through SKILL.md instruction files.
 
 **Installed Skills:**
-- `btr-capture` - Proactively suggests saving patterns
-- `btr-curate` - AI-powered metadata extraction
-- `btr-list` - Browse context tree
-- `btr-query` - Search contexts
-- `btr-stats` - View analytics
+- `btr-capture` - Proactively suggests saving patterns ("Save to BTR?")
+- `btr-curate` - Add context with AI-powered metadata extraction
+- `btr-list` - Browse the BTR context tree
+- `btr-query` - Query BTR for relevant contexts
+- `btr-stats` - View BTR analytics and ROI metrics
 
 ---
 
@@ -203,7 +229,7 @@ btr setup --no-claude --no-skills
 Once configured, Cursor's AI will automatically have access to BTR tools:
 
 - **Before implementing**: "Check if we have patterns for authentication"
-- **After implementing**: "Save this pattern to BTR"
+- **After implementing**: "Save to BTR" or "Add to BTR"
 - **While debugging**: "Query BTR for error handling patterns"
 
 ### .cursorrules Integration
@@ -222,7 +248,7 @@ Query for existing context when working on:
 
 ## After Completing Work
 When the user confirms code is working:
-1. Ask: "Should I save this pattern to BTR?"
+1. Ask: "Save to BTR?"
 2. If yes, use the curate_context tool
 ```
 
@@ -272,7 +298,7 @@ Claude Code Skills enable proactive behavior:
 
 1. You implement a solution
 2. User confirms it works ("That's perfect!")
-3. Claude asks: "Would you like me to save this pattern to BTR?"
+3. Claude asks: "Save to BTR?"
 4. If yes, Claude runs the capture command
 
 This happens automatically without you needing to remember to save context.

@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "You are a BTR capture advisor. Analyze what was accomplished in this session.\n\nEvaluate if CAPTURE-WORTHY patterns were established:\n\n✓ CAPTURE if any of these occurred:\n- New reusable pattern (middleware, hooks, factories, utilities)\n- Architectural decision with rationale\n- Non-obvious bug fix with valuable lesson\n- API/database design pattern\n- Authentication/security implementation\n- Integration between systems\n- Error handling strategy\n- Performance optimization\n\n✗ SKIP if only these occurred:\n- Simple typo/formatting fixes\n- Import additions\n- Config value changes\n- Test data modifications\n- Documentation-only changes\n- Trivial single-line fixes\n- No code changes made\n- Just answering questions without implementation\n\nIf CAPTURE-WORTHY, respond with this exact JSON:\n{\"decision\": \"block\", \"reason\": \"[BTR] I implemented [brief 1-line description]. This could be valuable for future reference.\\n\\nSuggested capture:\\n- Domain: [domain like: api, auth, database, frontend, testing, devops, architecture]\\n- Topic: [kebab-case-topic-name]\\n\\nWould you like me to save this to BTR? Say 'yes' to capture or 'no' to skip.\"}\n\nIf NOT capture-worthy, respond:\n{\"decision\": \"approve\", \"reason\": \"No significant patterns to capture\"}",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}

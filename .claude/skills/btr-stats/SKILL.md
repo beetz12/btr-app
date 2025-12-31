@@ -1,10 +1,26 @@
 ---
-name: byterover-stats
-description: Display usage statistics, analytics, and ROI metrics for the BTR context tree. Use when the user asks "how much time saved", "context statistics", "usage metrics", or wants to see the value of their context library.
+name: btr-stats
+description: Display LOCAL BTR statistics (NOT ByteRover/brv). Use when the user asks "how much time saved", "context statistics", "usage metrics", "BTR statistics", "BTR metrics", "BTR usage", or wants to see the value of their context library.
 allowed-tools: Read, Bash
 ---
 
 # BTR Stats
+
+## ⚠️ CRITICAL: BTR ≠ ByteRover
+
+**This skill uses `btr` (local context tree), NOT `brv` (ByteRover CLI).**
+
+| Command | Tool | Syntax |
+|---------|------|--------|
+| ✓ CORRECT | `btr` | `btr query "search term"` / `btr list` / `btr stats` |
+| ✗ WRONG | `brv` | Different tool, different syntax, requires auth |
+
+**PREFER MCP tools when available:**
+- `mcp__btr__query_context` - For searching
+- `mcp__btr__list_contexts` - For browsing
+- `mcp__btr__get_stats` - For statistics
+
+Only use Bash `btr` commands if MCP tools are unavailable.
 
 Show analytics and ROI metrics for your context library.
 
@@ -109,7 +125,7 @@ Where:
 For detailed ROI analysis with customizable parameters, run the Python script:
 
 ```bash
-python .claude/skills/byterover-stats/scripts/calculate-roi.py
+python .claude/skills/btr-stats/scripts/calculate-roi.py
 ```
 
 Options:
@@ -133,8 +149,8 @@ Export stats for external dashboards:
 
 ```bash
 # Daily export to JSON
-btr stats --format json > /path/to/metrics/byterover-$(date +%Y%m%d).json
+btr stats --format json > /path/to/metrics/btr-$(date +%Y%m%d).json
 
 # Append to CSV log
-btr stats --format csv >> /path/to/metrics/byterover-stats.csv
+btr stats --format csv >> /path/to/metrics/btr-stats.csv
 ```

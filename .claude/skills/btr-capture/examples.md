@@ -1,6 +1,6 @@
 # BTR Capture Examples
 
-This document provides comprehensive examples of using the byterover-capture skill.
+This document provides comprehensive examples of using the btr-capture skill.
 
 ## Capturing Code Snippets
 

@@ -186,11 +186,11 @@ claude mcp list
 
 | Skill | Behavior |
 |-------|----------|
-| `byterover-capture` | Proactively asks to save patterns after confirmed implementations |
-| `byterover-query` | Search contexts using natural language |
-| `byterover-curate` | Add contexts with AI-powered metadata extraction |
-| `byterover-list` | Browse the context tree |
-| `byterover-stats` | View usage analytics and ROI |
+| `btr-capture` | Proactively asks to save patterns after confirmed implementations |
+| `btr-query` | Search contexts using natural language |
+| `btr-curate` | Add contexts with AI-powered metadata extraction |
+| `btr-list` | Browse the context tree |
+| `btr-stats` | View usage analytics and ROI |
 
 ### Cursor (MCP + Rules)
 

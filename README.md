@@ -210,7 +210,7 @@ btr setup --auto
 1. Start a NEW Claude Code session (skills load at session start)
 2. Ask Claude to help with something non-trivial (e.g., "Help me add input validation to this form")
 3. After Claude helps and you confirm it works, say: **"Perfect, that works!"**
-4. Claude should recognize the trigger phrase and ask: "Should I save this to BTR?"
+4. Claude should recognize the trigger phrase and ask: "Save to BTR?"
 5. Say "Yes" and verify with `btr list`
 
 **Trigger phrases that activate proactive capture:**
@@ -230,7 +230,7 @@ BTR includes Claude Code Skills that monitor your development session. When Clau
 
 ### Trigger Conditions
 
-Claude will ask "Should I save this to BTR?" after:
+Claude will ask "Save to BTR?" after:
 
 - User confirms code works ("That works!", "Perfect!", "Great!")
 - Bug is successfully fixed
@@ -245,7 +245,7 @@ Claude will ask "Should I save this to BTR?" after:
 You: "That fixed the authentication issue, thanks!"
 
 Claude: "Great! The JWT refresh token rotation pattern we implemented could be
-valuable for future auth work. Should I save this to BTR?
+valuable for future auth work. Save to BTR?
 
 I'd capture:
 - Domain: auth
@@ -271,6 +271,115 @@ Every 10-15 messages during active development, Claude considers:
 - Is there context that would help future sessions?
 
 This ensures valuable knowledge doesn't slip away even when you're deep in implementation.
+
+### Analyzing Existing Code
+
+You can ask Claude to analyze existing features in your codebase and save the patterns to BTR. This is useful for:
+- Documenting patterns that already exist but aren't captured
+- Onboarding to a new codebase by extracting key patterns
+- Creating a knowledge base from legacy code
+
+**Example phrases:**
+```
+"Analyze how we implemented authentication and save it to BTR"
+"Look at our error handling pattern and save it to BTR"
+"What patterns are used in src/api/? Save the important ones to BTR"
+```
+
+**Example dialogue:**
+```
+You: "Analyze how we implemented rate limiting in this codebase and save the pattern to BTR"
+
+Claude: [Reads the relevant files]
+
+Claude: "I found your rate limiting implementation. Here's what I see:
+
+- Redis-based sliding window algorithm
+- IP-based for unauthenticated, user-based for authenticated
+- Configurable limits per endpoint
+- Standard rate limit headers (X-RateLimit-*)
+
+Save to BTR?
+- Domain: api
+- Topic: rate-limiting
+- Tags: redis, security, middleware"
+
+You: "Yes"
+
+Claude: "Saved to BTR: api/rate-limiting"
+```
+
+**Two-step approach** (if you want to understand first):
+```
+You: "How did we implement the payment flow?"
+
+Claude: [Explains the implementation]
+
+You: "Great explanation. Save that to BTR."
+
+Claude: [Saves the pattern with appropriate domain/topic/tags]
+```
+
+### Cross-Project Knowledge Sharing
+
+**This is a key BTR benefit:** Patterns saved in one project are instantly available in ALL your projects.
+
+Unlike project-local documentation, BTR maintains a **single global context tree** at `~/.btr/tree/`. This means:
+- Save a pattern in Project A → immediately available in Project B
+- New teammate clones Project C → instant access to all accumulated knowledge
+- Switch between projects → same knowledge base follows you
+
+**Example: Reusing Patterns Across Projects**
+
+```
+Day 1 - Project Frontend (Next.js):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+You: "Analyze how we implemented next-auth and save to BTR"
+
+Claude: [Reads auth files]
+Claude: "Found the NextAuth.js v5 setup with:
+        - GitHub + Google providers
+        - JWT strategy with refresh rotation
+        - Role-based middleware
+
+        Save to BTR? Domain: auth, Topic: nextauth-v5-setup"
+
+You: "Yes"
+Claude: "Saved to BTR: auth/nextauth-v5-setup"
+
+
+Day 3 - Project Backend (Express API - completely different repo):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+You: "I need to implement authentication for this API"
+
+Claude: [Queries BTR, finds your pattern from the frontend project]
+Claude: "I found our authentication pattern from another project.
+        It uses JWT with refresh rotation. Want me to adapt it for Express?"
+
+# Result: 2+ hours saved by reusing cross-project knowledge
+```
+
+**Visual: How Multiple Projects Share One Context Tree**
+
+```
+  Project A           Project B           Project C
+  (Frontend)          (Backend)           (Mobile App)
+      │                   │                   │
+      │    btr curate     │    btr query      │    btr query
+      │                   │                   │
+      └───────────────────┴───────────────────┘
+                          │
+                    ~/.btr/tree/
+                   (Global Context)
+                          │
+              ┌───────────┼───────────┐
+              │           │           │
+            auth/       api/        db/
+           └─nextauth  └─rate-limit └─connection-pool
+           └─jwt-refresh └─error-handling
+```
+
+All projects read from and write to the same global tree—your knowledge accumulates across your entire development workflow.
 
 ---
 
@@ -314,21 +423,21 @@ These patterns are typically captured automatically when Claude Code detects you
 **Next-Auth v5 Setup** - After successfully configuring authentication:
 ```
 You: "That fixed the auth issue!"
-Claude: "Should I save this Next-Auth v5 pattern to BTR? I'd capture the
+Claude: "Save this Next-Auth v5 pattern to BTR? I'd capture the
          edge-compatible split config (auth.config.ts + auth.ts)."
 ```
 
 **Turborepo Monorepo** - After converting to a monorepo:
 ```
 You: "The builds are so much faster now!"
-Claude: "Should I save this Turborepo setup to BTR? I'd capture the
+Claude: "Save this Turborepo setup to BTR? I'd capture the
          workspace config and Just-in-Time package pattern."
 ```
 
 **Tailwind Design System** - After setting up custom theming:
 ```
 You: "This looks great with our brand colors!"
-Claude: "Should I save this design system to BTR? I'd capture the
+Claude: "Save this design system to BTR? I'd capture the
          @theme configuration and component patterns."
 ```
 
@@ -358,7 +467,7 @@ Claude: [implements comprehensive solution with atomic INCR operations,
 You: "Perfect, that works great!"
 
 Claude: "The rate limiting pattern we just implemented has several reusable
-        aspects. Should I save this to BTR under api/rate-limiting?
+        aspects. Save to BTR under api/rate-limiting?
 
         I'd capture:
         - Redis atomic operations for distributed limiting
@@ -459,11 +568,11 @@ claude mcp list
 
 | Skill | Behavior |
 |-------|----------|
-| `byterover-capture` | Proactively asks to save patterns after confirmed implementations |
-| `byterover-query` | Search contexts using natural language |
-| `byterover-curate` | Add contexts with AI-powered metadata extraction |
-| `byterover-list` | Browse the context tree structure |
-| `byterover-stats` | View usage analytics and ROI metrics |
+| `btr-capture` | Proactively asks to save patterns after confirmed implementations |
+| `btr-query` | Search contexts using natural language |
+| `btr-curate` | Add contexts with AI-powered metadata extraction |
+| `btr-list` | Browse the context tree structure |
+| `btr-stats` | View usage analytics and ROI metrics |
 
 ### Cursor (MCP + Rules)
 
@@ -510,6 +619,54 @@ For Claude Desktop, add to your config file:
 ```
 
 **Note:** Claude Desktop doesn't support Skills, so proactive capture suggestions are not available. Use the CLI or Claude Code for the full experience.
+
+### Using BTR Across Projects
+
+**Your knowledge isn't locked in one project.** BTR's global context tree means patterns saved anywhere are available everywhere.
+
+BTR uses a **global context tree** shared across all projects, but **skills are installed per-project**.
+
+| Component | Location | Scope |
+|-----------|----------|-------|
+| Context Tree | `~/.btr/tree/` | Global (shared across all projects) |
+| Skills | `.claude/skills/` | Per-project (must be installed in each) |
+| MCP Config | `~/.claude.json` | Global |
+
+**Understanding the difference:**
+- **Context Tree** (global): Save a pattern once, access it from any project forever
+- **Skills** (per-project): Need to run `btr setup --auto` in each project to enable Claude's proactive "Save to BTR?" suggestions
+
+**For a new project:**
+```bash
+cd /path/to/new-project
+
+# Skills need to be installed (context tree already exists globally)
+btr setup --auto
+
+# Start a new Claude Code session for skills to load
+```
+
+**After updating skills:**
+```bash
+# Same project: Just start a new Claude Code session
+
+# Different project: Re-run setup to copy updated skills
+cd /path/to/other-project
+btr setup --auto
+```
+
+**How `btr setup --auto` works:**
+
+Skills are copied from **where BTR is installed**, not from your current project. This works the same whether you installed BTR from npm or are using a development version:
+
+| Installation Method | Skills Copied From |
+|---------------------|-------------------|
+| `npm install -g btr` | The published npm package |
+| `npm link` (development) | Your local BTR source directory |
+
+This means `btr setup --auto` "just works" regardless of how BTR was installed. Users don't need to know the installation method—the command copies the bundled skills to the current project's `.claude/skills/` directory.
+
+**Note:** `btr init` only needs to be run once ever (it creates `~/.btr/tree/`). For additional projects, just run `btr setup --auto` to install skills.
 
 ---
 

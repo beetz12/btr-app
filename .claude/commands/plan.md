@@ -230,7 +230,7 @@ Examples:
 - Create `SKILL.md` with proper frontmatter:
   ```yaml
   ---
-  name: byterover-[name]
+  name: btr-[name]
   description: [One-line description for auto-discovery]
   allowed-tools: [List of tools skill can use]
   ---
